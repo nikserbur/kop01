@@ -1,0 +1,8 @@
+<div id="rig" hidden class="lab"><div class="duo"><select id="road" aria-label="Препятствие"><option value="one">Левая колея</option><option value="pair">Обе колеи</option></select><button id="replay">Повторить заезд</button></div>
+<div class="duo"><label>Скорость<input id="km" type="range" min="10" max="90" value="35"></label><label>Высота<input id="bump" type="range" min="0" max="60" value="20"></label>
+<label>Пружина<input id="springK" type="range" min="18" max="70" value="34"></label><label>Демпфер<input id="damperC" type="range" min="750" max="4800" step="50" value="2050"></label></div>
+<div id="labSettings"></div><canvas width="700" height="160" id="chart"></canvas>
+<label>Время<input id="playhead" type="range" min="0" max="600" value="0"></label>
+<div id="elapsed"></div><strong id="labNumbers"></strong><div id="alert"></div>
+<select id="mag" aria-label="Увеличение хода"><option value="1">Ход 1:1</option><option value="3">Ход ×3</option></select> Экипаж 160 кг · волна 1,2 м</div>
+<div id="fem" hidden class="lab"><label>Момент, Н·м<input id="torque" type="range" min="-2000" max="2000" step="50" value="1000"></label><div id="Fresult"></div><label>Масштаб<input id="factor" type="range" min="1" max="160" value="48"></label><div id="scale"></div>Линейная модель · задние опоры заделаны</div>

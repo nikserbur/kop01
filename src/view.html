@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Копейка 01 / Трековый прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b2b30;background:#eff1ee;font:15px Arial,sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,section,footer{position:absolute;left:2.6vw;z-index:2}header{top:3.5vh}b,label,small,.tag{font:bold 12px Arial;letter-spacing:1px}h1{font-size:clamp(23px,3vw,40px);margin:7px 0 15px;letter-spacing:-1.6px}.tag{color:#c73524}nav{display:flex;flex-wrap:wrap;gap:4px}button,select{font:bold 14px Arial;cursor:pointer;background:#fff;color:#20333b;border:1px solid #d5dad6;padding:10px 14px;border-radius:4px}button:hover,select:hover{border-color:#307c87}button.active{background:#18323c;color:white}section{bottom:4vh;line-height:1.55;max-width:65vw}aside{width:274px;position:absolute;right:2.6vw;bottom:4vh;padding:18px;background:#fffefbf2;border-top:3px solid #0b7376;box-shadow:0 6px 45px #18252c10}section input{width:180px;vertical-align:middle;accent-color:#c53626}h2{font-size:24px;margin:5px 0}aside select{width:100%;margin:12px 0}#wheel{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wheel div{background:#ebf1ef;padding:7px 10px;font-size:12px}#wheel strong{display:block;font:600 19px Arial;padding-top:4px}p{margin:9px 0 0;color:#4e646a;font-size:13px;line-height:1.35}#plot{width:100vw;height:100dvh}#part{font-size:14px;color:#00757c}#buttons{margin-top:7px}
+@media(max-width:850px){header{top:15px;width:95%}button,select{padding:7px 9px;font-size:12px}aside{width:180px;right:10px;bottom:10px;padding:8px}#wheel div{padding:3px}aside p,section p{display:none}#wheel strong{font-size:14px}section{max-width:44vw;bottom:10px}section input{width:108px}section h2{font-size:16px}aside select{margin:5px 0}#part{font-size:11px}}
+body{background:radial-gradient(ellipse at 45% 36%,#ffffff 0%,#eef1f1 55%,#c9d0d2 115%)}.lab{position:absolute;z-index:4;right:2vw;bottom:2vh;padding:14px;background:#ffffffed;border-top:3px solid #087884;font-size:12px;line-height:1.75;width:min(342px,45vw);box-shadow:0 12px 40px #18252c18} .lab .duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}.lab input{width:93%;margin:1px;accent-color:#097985}.lab button,.lab select{font-size:12px;padding:6px}.lab canvas{width:100%;height:auto}.lab #alert{color:#ac321f}.lab label{font-size:11px;color:#527078}
+@media(max-height:790px){.lab{font-size:11px;padding:9px;line-height:1.3}.lab canvas{height:45px}.lab .duo{margin-bottom:3px}.lab label{font-size:9px}}
+@media(max-width:600px){.lab{width:56vw;font-size:10px}.lab .duo{display:block}.lab input{width:50%}}
+</style>
+<body><header><span class="tag">КОПЕЙКА &nbsp; / &nbsp; 01 &nbsp; + &nbsp; 230</span><h1>Кольцевой прототип · R3</h1><nav id="modes"></nav></header>
+<!--PANELS--><div id="plot"></div>
+<section><span id="part">К‑01 &nbsp; / &nbsp; 1.6T &nbsp; • &nbsp; RWD</span><h2 id="title"></h2>
+<div id="stylebox"><label><input id="surface" type="checkbox" checked style="width:auto"> Облик включён · снять для CAD</label></div><div id="controls"><label for="open">СЪЁМ КРЫШКИ С ЖАЛЮЗИ</label> <input type="range" min="0" max="58" id="open" value="0"> <b id="angle">0°</b></div>
+<div id="linepanel" hidden><select id="circuit" aria-label="Контур"></select> <label><input id="isolate" type="checkbox" checked style="width:auto"> Без шасси</label><div id="routeinfo"></div></div><nav id="buttons"><button id="side">Сбоку</button><button id="top">Сверху</button><button id="reset">Общий вид</button></nav>
+<p>Вращение мышью · Колесо меняет масштаб · Правая кнопка перемещает вид<br>Компоновочная модель. Опоры условны. Допуск РАФ не получен. Для изготовления нужны рабочие чертежи.</p></section>
+<aside><label for="case">РЕАКЦИИ КОЛЁС • Н</label><select id="case"></select><div id="wheel"></div><p id="help"></p><p id="last"></p></aside>
+<script>/*THREE*/</script>
+<script>
+const data=/*SCENE*/,res=/*RES*/,cfg=/*CFG*/,T=window.THREE,$=id=>document.getElementById(id);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,innerWidth/innerHeight,5,50000),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight);$('plot').appendChild(renderer.domElement);
+cam.up.set(0,0,1);const ctl=new window.OC(cam,renderer.domElement);ctl.maxDistance=42000;ctl.minDistance=400;
+const parts={},h=cfg.hinge,hinge=new T.Vector3(h[0],0,h[1]);
+const hemi=new T.HemisphereLight(0xfffaf0,0xb6c4d2,1.96);hemi.position.set(0,0,5000);scene.add(hemi);
+for(let [x,y,z,a] of [[-1700,-4200,5800,1.81],[4300,6100,3800,1.21]]){let light=new T.DirectionalLight(0xfffaf5,a);light.position.set(x,y,z);scene.add(light)}
+const grid=new T.GridHelper(10000,40,0xb9c0c3,0xd3dadb);grid.rotation.x=Math.PI/2;grid.position.set(2150,0,-1);scene.add(grid);
+for(let [g,n,c,v,i] of data){
+ if(!parts[g]){parts[g]=new T.Group();scene.add(parts[g])}
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(i);geo.computeVertexNormals();
+ let mat=new T.MeshStandardMaterial({color:c,side:T.DoubleSide,roughness:.65,metalness:.08,transparent:g=='glass'||g=='fit'||(g==='lid'&&n.startsWith('window')),opacity:g=='glass'||(g==='lid'&&n.startsWith('window'))?.28:g=='fit'?.67:1,depthWrite:g!='glass'&&g!='lid'});
+ let ob=new T.Mesh(geo,mat);if(g=='lid')ob.position.sub(hinge);ob.name=n;parts[g].add(ob);
+ if(['panels','lid','cabin','drive'].includes(g)){let ln=new T.LineSegments(new T.EdgesGeometry(geo,42),new T.LineBasicMaterial({color:0x101c26,transparent:true,opacity:.36}));ob.add(ln)}
+}
+parts.lid.position.copy(hinge);$('open').max=cfg.lift_angle;
+let mode=0;
+function draw(){redraw()}
+function pose(x,y,z,at=[2100,0,540]){ctl.target.set(...at);cam.position.copy(ctl.target).add(new T.Vector3(x,y,z).multiplyScalar(Math.max(1.05,1.18/cam.aspect)));ctl.update();draw()}
+function reset(){if([0,1,12,13,14,15].includes(mode))return studioView(mode);if(mode==1)pose(4600,-5300,3350,[2630,0,970]);else if(mode==2)pose(-1800,-3100,2250,[1660,0,550]);else if(mode==3)pose(400,-50,4330,[1700,0,390]);else pose(-4500,-6300,2950)}
+function turn(){let a=+$('open').value;parts.lid.position.z=hinge.z+a;$('angle').textContent=a+' мм';draw()}
+let views=[['Кузов','panels frame cabin lid floor glass drive wheels','База 2 680 мм · Клиренс 145 мм'],['Мотор','frame drive floor lid panels wheels glass cabin','Съёмная рамка · окно и жалюзи'],['Салон','frame cabin floor','Два места · Целевой рост до 185 см'],['Посадка','fit cabin floor','Проверочный шаблон в шлеме'],['Шасси','frame cabin floor drive wheels','Силовой блок и ходовая часть'],['Рама','frame','Каркас · '+Math.round(res.k).toLocaleString('ru')+' Н·м/°']];
+function show(i){perspective();mode=i;let v=views[i];for(let g in parts)parts[g].visible=v[1].split(' ').includes(g);$('title').textContent=v[2];$('controls').style.display=i<2?'block':'none';$('open').value=i==1?cfg.lift_angle:0;turn();[...$('modes').children].forEach((b,j)=>b.className=i===j?'active':'');reset()}
+views.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v[0];b.onclick=()=>{history.replaceState(null,"","#"+codes[i]);show(i)};$('modes').appendChild(b)});
+$('open').oninput=turn;function read(){let z=res.loads[+$('case').value];$('wheel').innerHTML=z.slice(3,7).map((f,i)=>'<div>'+['Перед. лев.','Перед. прав.','Зад. лев.','Зад. прав.'][i]+'<strong>'+Math.round(f).toLocaleString('ru')+'</strong></div>').join('');$('help').textContent=res.m+' кг с экипажем. Продольно '+z[1]+' g, влево '+z[2]+' g.';$('last').textContent='Квазистатика без прижима. Кручение рамы рассчитано отдельно при '+cfg.test_torque_Nm+' Н·м.'}
+res.loads.forEach((r,i)=>$('case').add(new Option(r[0],i)));$('case').onchange=read;read();ctl.addEventListener('change',draw);openLink();tabTo(menuSets[2].includes(mode)?2:mode?1:0);startStudio()
+</script></body></html>

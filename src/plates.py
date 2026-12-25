@@ -1,0 +1,46 @@
+"""Generate technical projections from the CAD tessellation, using VTK."""
+from layout import *
+from vtk.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
+import vtk
+scene=json.loads((root/'cad/scene.json').read_text())
+ren=vtk.vtkRenderer();ren.SetBackground(245/255,246/255,244/255)
+win=vtk.vtkRenderWindow();win.SetOffScreenRendering(1);win.AddRenderer(ren)
+actors=[]
+for g,n,col,v,tr in scene:
+ poly=vtk.vtkPolyData();pts=vtk.vtkPoints();pts.SetData(numpy_to_vtk(np.reshape(v,(-1,3)),deep=True));poly.SetPoints(pts)
+ tr=np.reshape(tr,(-1,3));cell=vtk.vtkCellArray();cell.SetCells(len(tr),numpy_to_vtkIdTypeArray(np.column_stack([np.full(len(tr),3),tr]).astype('int64').ravel(),deep=True));poly.SetPolys(cell)
+ normals=vtk.vtkPolyDataNormals();normals.SetInputData(poly);normals.SetFeatureAngle(45);normals.Update()
+ mp=vtk.vtkPolyDataMapper();mp.SetInputData(normals.GetOutput())
+ ac=vtk.vtkActor();ac.SetMapper(mp);prop=ac.GetProperty();prop.SetColor(*[int(col[j:j+2],16)/255 for j in (1,3,5)])
+ if g in ['frame','rear'] and any(n.endswith(x) for x in ('RA_roofX','LB_roofX','LB_arch','RB_arch','FV_Lu1','FV_Ru1','Lb4_floorX','Rb3_floorX')):prop.SetColor(.9,.13,.06)
+ prop.SetAmbient(.32);prop.SetDiffuse(.72);prop.SetSpecular(.22);prop.SetSpecularPower(30)
+ if g=='glass' or g=='lid' and n.startswith('window'):prop.SetOpacity(.29)
+ if g=='lid':ac.SetOrigin(p['hinge'][0],0,p['hinge'][1])
+ ren.AddActor(ac);actors.append((g,ac))
+def shot(name,size,focus,dir,h,groups,lift=0):
+ win.SetSize(*size)
+ for g,ac in actors:
+  ac.SetVisibility(g in groups)
+  if g=='lid':ac.SetPosition(0,0,lift)
+ cam=ren.GetActiveCamera();cam.ParallelProjectionOn();cam.SetPosition(*(np.array(focus)+np.array(dir)*6000));cam.SetFocalPoint(*focus);cam.SetViewUp(0,0,1);cam.SetParallelScale(h/2);ren.ResetCameraClippingRange()
+ win.Render();grab=vtk.vtkWindowToImageFilter();grab.SetInput(win);grab.ReadFrontBufferOff();grab.Update()
+ w=vtk.vtkPNGWriter();w.SetFileName(str(root/'docs'/(name+'.png')));w.SetInputConnection(grab.GetOutputPort());w.Write()
+for i in [0,620]:shot('lid'+str(i),(1540,1040),(2240,0,760 if not i else 1150),(.68,-1,.59),3670,'panels wheelair glazing extractor glass frame rear bolts wheels drive floor cabin lid links fixtures pipes clips battery supports cooling tank lighting steering injection tunnel'.split(),i)
+shot('braced',(1660,940),(2190,0,700),(.73,-.84,.80),2650,['frame','rear'])
+shot('rearbrace',(1660,940),(2430,0,920),(.85,-.56,.68),1530,['frame','rear'])
+shot('chassis',(1660,940),(2150,0,575),(-.7,-1,.59),2680,['frame','rear','bolts'])
+shot("routes",(1770,950),(2070,0,350),(-.21,-.51,1.10),3010,["pipes","clips","battery","tank","cooling"])
+shot("cabin",(1420,1030),(1590,0,425),(.38,-.53,1.07),2060,["cabin","fit"])
+shot("upright",(1400,950),(670,0,395),(-.53,-.51,.59),1470,["links","steering"])
+shot("cooling",(1650,950),(3110,0,468),(.73,-.84,.93),2150,["cooling","floor"])
+shot("lighting",(1650,950),(165,0,375),(-1,-.38,.35),1330,["lighting"])
+shot("fuel",(1400,950),(2680,305,460),(.51,1,.6),845,["tank","injection"])
+shot("steering",(1600,920),(1100,-50,491),(.8,-.81,.61),1240,["steering","links"]) 
+shot("fuelrouting",(1400,950),(2665,245,457),(.34,1,.6),813,["injection"])
+shot("extractor",(1650,950),(492,0,500),(-.54,-.84,.69),1200,["extractor","lighting","battery"])
+shot("rain",(1500,1000),(3520,0,812),(.62,-.43,.67),1140,["lid"])
+shot("hotair",(1650,950),(3110,0,444),(.57,-.98,.65),1970,["cooling"])
+shot("demist",(1600,920),(1280,0,652),(1,-.38,.55),1160,["hvac","glass","glazing"])
+shot("archair",(1600,920),(520,0,440),(-.57,-1,.71),1510,["wheelair","lighting","extractor","wheels"])
+shot("floorX",(1660,940),(1870,0,350),(.25,-.2,-1),1970,["frame","rear","tunnel"])
+win.Finalize()

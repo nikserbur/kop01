@@ -1,0 +1,133 @@
+﻿id;group;component;carrier;X;Y;Z;Nx;Ny;Nz;diameter_mm;length_mm
+A001;tank;tank_rail;tank strap;2508.0;128.0;515.0;0.0;0.0;1.0;8;24
+A002;tank;tank_rail;tank strap;2812.0;128.0;515.0;0.0;0.0;1.0;8;24
+A003;tank;tank_rail;tank strap;2508.0;413.0;515.0;0.0;0.0;1.0;8;24
+A004;tank;tank_rail;tank strap;2812.0;413.0;515.0;0.0;0.0;1.0;8;24
+A005;tank;partition;partition return;2483.0;100.0;590.0;1.0;0.0;0.0;6;16
+A006;tank;partition;partition return;2483.0;440.0;590.0;1.0;0.0;0.0;6;16
+A007;tank;partition;partition return;2844.0;100.0;590.0;1.0;0.0;0.0;6;16
+A008;tank;partition;partition return;2844.0;440.0;590.0;1.0;0.0;0.0;6;16
+A009;lighting;aim;headlamp cup;30.0;-603.0;511.0;-1.0;0.0;0.0;6;86
+A010;lighting;aim;headlamp cup;30.0;-694.8;352.0;-1.0;0.0;0.0;6;86
+A011;lighting;aim;headlamp cup;30.0;-511.2;352.0;-1.0;0.0;0.0;6;86
+A012;lighting;lamp_base;front bridge;145.0;-705.0;247.0;1.0;0.0;0.0;8;58
+A013;lighting;lamp_base;front bridge;145.0;-501.0;247.0;1.0;0.0;0.0;8;58
+A014;lighting;tail_plate;tail rail;4047.0;-578.0;570.0;1.0;0.0;0.0;5;27
+A015;lighting;tail_plate;tail rail;4047.0;-578.0;658.0;1.0;0.0;0.0;5;27
+A016;lighting;tail_plate;tail rail;4047.0;-709.0;570.0;1.0;0.0;0.0;5;27
+A017;lighting;tail_plate;tail rail;4047.0;-709.0;658.0;1.0;0.0;0.0;5;27
+A018;lighting;rain_lamp;centre carrier;4045.0;-34.0;613.0;1.0;0.0;0.0;5;24
+A019;cooling;isolation;sidepod cradle;2460.0;-903.0;275.0;0.0;0.0;1.0;6;36
+A020;cooling;isolation;sidepod cradle;2460.0;-903.0;694.0;0.0;0.0;1.0;6;36
+A021;cooling;isolation;sidepod cradle;2695.0;-741.0;275.0;0.0;0.0;1.0;6;36
+A022;cooling;isolation;sidepod cradle;2695.0;-741.0;694.0;0.0;0.0;1.0;6;36
+A023;cooling;duct_side;arch support;3000.0;-892.0;712.0;0.0;0.0;1.0;6;17
+A024;cooling;duct_side;arch support;3380.0;-892.0;712.0;0.0;0.0;1.0;6;17
+A025;cooling;duct_side;arch support;3610.0;-892.0;712.0;0.0;0.0;1.0;6;17
+A026;lighting;aim;headlamp cup;30.0;603.0;511.0;-1.0;0.0;0.0;6;86
+A027;lighting;aim;headlamp cup;30.0;511.2;352.0;-1.0;0.0;0.0;6;86
+A028;lighting;aim;headlamp cup;30.0;694.8;352.0;-1.0;0.0;0.0;6;86
+A029;lighting;lamp_base;front bridge;145.0;501.0;247.0;1.0;0.0;0.0;8;58
+A030;lighting;lamp_base;front bridge;145.0;705.0;247.0;1.0;0.0;0.0;8;58
+A031;lighting;tail_plate;tail rail;4047.0;578.0;570.0;1.0;0.0;0.0;5;27
+A032;lighting;tail_plate;tail rail;4047.0;578.0;658.0;1.0;0.0;0.0;5;27
+A033;lighting;tail_plate;tail rail;4047.0;709.0;570.0;1.0;0.0;0.0;5;27
+A034;lighting;tail_plate;tail rail;4047.0;709.0;658.0;1.0;0.0;0.0;5;27
+A035;lighting;rain_lamp;centre carrier;4045.0;34.0;613.0;1.0;0.0;0.0;5;24
+A036;cooling;isolation;sidepod cradle;2460.0;903.0;275.0;0.0;0.0;1.0;6;36
+A037;cooling;isolation;sidepod cradle;2460.0;903.0;694.0;0.0;0.0;1.0;6;36
+A038;cooling;isolation;sidepod cradle;2695.0;741.0;275.0;0.0;0.0;1.0;6;36
+A039;cooling;isolation;sidepod cradle;2695.0;741.0;694.0;0.0;0.0;1.0;6;36
+A040;cooling;duct_side;arch support;3000.0;892.0;712.0;0.0;0.0;1.0;6;17
+A041;cooling;duct_side;arch support;3380.0;892.0;712.0;0.0;0.0;1.0;6;17
+A042;cooling;duct_side;arch support;3610.0;892.0;712.0;0.0;0.0;1.0;6;17
+A043;supports;L0front;double shear;539.0;-383.0;201.0;0.0;1.0;0.0;12;70
+A044;supports;L0back;double shear;870.0;-383.0;201.0;0.0;1.0;0.0;12;70
+A045;supports;strut;tower;775.0;-523.0;627.0;0.0;0.0;1.0;10;30
+A046;supports;strut;tower;701.5;-480.6;627.0;0.0;0.0;1.0;10;30
+A047;supports;strut;tower;701.5;-565.4;627.0;0.0;0.0;1.0;10;30
+A048;supports;R0front;double shear;539.0;437.0;201.0;0.0;1.0;0.0;12;70
+A049;supports;R0back;double shear;870.0;437.0;201.0;0.0;1.0;0.0;12;70
+A050;supports;strut;tower;775.0;523.0;627.0;0.0;0.0;1.0;10;30
+A051;supports;strut;tower;701.5;565.4;627.0;0.0;0.0;1.0;10;30
+A052;supports;strut;tower;701.5;480.6;627.0;0.0;0.0;1.0;10;30
+A053;supports;L1front;double shear;3219.0;-471.0;201.0;0.0;1.0;0.0;12;70
+A054;supports;L1back;double shear;3550.0;-471.0;201.0;0.0;1.0;0.0;12;70
+A055;supports;L1inner;double shear;3535.0;-417.0;245.0;0.0;1.0;0.0;12;70
+A056;supports;strut;tower;3433.0;-566.0;691.0;0.0;0.0;1.0;10;30
+A057;supports;strut;tower;3359.5;-523.6;691.0;0.0;0.0;1.0;10;30
+A058;supports;strut;tower;3359.5;-608.4;691.0;0.0;0.0;1.0;10;30
+A059;supports;R1front;double shear;3219.0;525.0;201.0;0.0;1.0;0.0;12;70
+A060;supports;R1back;double shear;3550.0;525.0;201.0;0.0;1.0;0.0;12;70
+A061;supports;R1inner;double shear;3535.0;471.0;245.0;0.0;1.0;0.0;12;70
+A062;supports;strut;tower;3433.0;566.0;691.0;0.0;0.0;1.0;10;30
+A063;supports;strut;tower;3359.5;608.4;691.0;0.0;0.0;1.0;10;30
+A064;supports;strut;tower;3359.5;523.6;691.0;0.0;0.0;1.0;10;30
+A065;supports;powertrain;subframe isolator;2900.0;508.0;384.0;0.0;0.0;1.0;12;64
+A066;supports;powertrain;subframe isolator;3320.0;-609.0;428.0;0.0;0.0;1.0;12;64
+A067;supports;powertrain;subframe isolator;3440.0;377.0;412.0;0.0;0.0;1.0;12;64
+A068;supports;powertrain;subframe isolator;3050.0;-321.0;327.0;0.0;0.0;1.0;12;64
+A069;supports;seat_rail;seat crossmember;1480.0;-107.0;205.0;0.0;0.0;1.0;8;28
+A070;supports;seat_rail;seat crossmember;1480.0;-553.0;205.0;0.0;0.0;1.0;8;28
+A071;supports;seat_rail;seat crossmember;1760.0;-107.0;205.0;0.0;0.0;1.0;8;28
+A072;supports;seat_rail;seat crossmember;1760.0;-553.0;205.0;0.0;0.0;1.0;8;28
+A073;supports;hinge_low;u2;1294.0;-734.0;330.0;0.0;-1.0;0.0;8;35
+A074;supports;hinge_top;u2;1294.0;-734.0;636.0;0.0;-1.0;0.0;8;35
+A075;supports;striker;C;2204.0;-706.0;609.0;0.0;-1.0;0.0;8;35
+A076;supports;socket;u7;3852.0;-543.0;744.0;0.0;-1.0;0.0;8;35
+A077;supports;latch;u5;2740.0;-543.0;957.0;0.0;-1.0;0.0;8;35
+A078;supports;exhaust;b7;3810.0;-454.0;537.0;0.0;-1.0;0.0;8;35
+A079;fixtures;glass;window rail;1120.0;-687.7;839.0;0.0;-1.0;0.0;5;21
+A080;fixtures;glass;window rail;1570.0;-622.5;1128.0;0.0;-1.0;0.0;5;21
+A081;fixtures;glass;window rail;2130.0;-620.9;1135.0;0.0;-1.0;0.0;5;21
+A082;fixtures;glass;window rail;2280.0;-687.2;841.0;0.0;-1.0;0.0;5;21
+A083;fixtures;panel_tab;fender land;233.0;-864.0;402.0;0.0;-1.0;0.0;6;24
+A084;fixtures;panel_tab;fender land;1065.0;-864.0;668.0;0.0;-1.0;0.0;6;24
+A085;fixtures;panel_tab;fender land;2268.0;-864.0;690.0;0.0;-1.0;0.0;6;24
+A086;fixtures;panel_tab;fender land;3020.0;-864.0;708.0;0.0;-1.0;0.0;6;24
+A087;fixtures;panel_tab;fender land;3965.0;-864.0;695.0;0.0;-1.0;0.0;6;24
+A088;fixtures;sill;sill rail;1610.0;-731.0;180.0;0.0;-1.0;0.0;6;24
+A089;fixtures;sill;sill rail;1780.0;-731.0;180.0;0.0;-1.0;0.0;6;24
+A090;fixtures;sill;sill rail;1970.0;-731.0;180.0;0.0;-1.0;0.0;6;24
+A091;fixtures;sill;sill rail;2150.0;-731.0;180.0;0.0;-1.0;0.0;6;24
+A092;fixtures;dash;carrier;1120.0;-473.0;705.0;0.0;0.0;1.0;6;24
+A093;fixtures;pedals;carrier;885.0;-495.0;520.0;0.0;0.0;1.0;6;24
+A094;fixtures;battery;carrier;380.0;-79.0;265.0;0.0;0.0;1.0;6;24
+A095;fixtures;bulkhead;carrier;2404.0;-480.0;399.0;0.0;0.0;1.0;6;24
+A096;fixtures;footbox;carrier;1050.0;-498.0;206.0;0.0;0.0;1.0;6;24
+A097;fixtures;mirror;carrier;1265.0;-759.0;758.0;0.0;0.0;1.0;6;24
+A098;supports;seat_rail;seat crossmember;1480.0;107.0;205.0;0.0;0.0;1.0;8;28
+A099;supports;seat_rail;seat crossmember;1480.0;553.0;205.0;0.0;0.0;1.0;8;28
+A100;supports;seat_rail;seat crossmember;1760.0;107.0;205.0;0.0;0.0;1.0;8;28
+A101;supports;seat_rail;seat crossmember;1760.0;553.0;205.0;0.0;0.0;1.0;8;28
+A102;supports;hinge_low;u2;1294.0;734.0;330.0;0.0;1.0;0.0;8;35
+A103;supports;hinge_top;u2;1294.0;734.0;636.0;0.0;1.0;0.0;8;35
+A104;supports;striker;C;2204.0;706.0;609.0;0.0;1.0;0.0;8;35
+A105;supports;socket;u7;3852.0;543.0;744.0;0.0;1.0;0.0;8;35
+A106;supports;latch;u5;2740.0;543.0;957.0;0.0;1.0;0.0;8;35
+A107;supports;exhaust;b7;3810.0;454.0;537.0;0.0;1.0;0.0;8;35
+A108;fixtures;glass;window rail;1120.0;687.7;839.0;0.0;1.0;0.0;5;21
+A109;fixtures;glass;window rail;1570.0;622.5;1128.0;0.0;1.0;0.0;5;21
+A110;fixtures;glass;window rail;2130.0;620.9;1135.0;0.0;1.0;0.0;5;21
+A111;fixtures;glass;window rail;2280.0;687.2;841.0;0.0;1.0;0.0;5;21
+A112;fixtures;panel_tab;fender land;233.0;864.0;402.0;0.0;1.0;0.0;6;24
+A113;fixtures;panel_tab;fender land;1065.0;864.0;668.0;0.0;1.0;0.0;6;24
+A114;fixtures;panel_tab;fender land;2268.0;864.0;690.0;0.0;1.0;0.0;6;24
+A115;fixtures;panel_tab;fender land;3020.0;864.0;708.0;0.0;1.0;0.0;6;24
+A116;fixtures;panel_tab;fender land;3965.0;864.0;695.0;0.0;1.0;0.0;6;24
+A117;fixtures;sill;sill rail;1610.0;731.0;180.0;0.0;1.0;0.0;6;24
+A118;fixtures;sill;sill rail;1780.0;731.0;180.0;0.0;1.0;0.0;6;24
+A119;fixtures;sill;sill rail;1970.0;731.0;180.0;0.0;1.0;0.0;6;24
+A120;fixtures;sill;sill rail;2150.0;731.0;180.0;0.0;1.0;0.0;6;24
+A121;fixtures;dash;carrier;1120.0;473.0;705.0;0.0;0.0;1.0;6;24
+A122;fixtures;pedals;carrier;885.0;495.0;520.0;0.0;0.0;1.0;6;24
+A123;fixtures;battery;carrier;380.0;79.0;265.0;0.0;0.0;1.0;6;24
+A124;fixtures;bulkhead;carrier;2404.0;480.0;399.0;0.0;0.0;1.0;6;24
+A125;fixtures;footbox;carrier;1050.0;498.0;206.0;0.0;0.0;1.0;6;24
+A126;fixtures;mirror;carrier;1265.0;759.0;758.0;0.0;0.0;1.0;6;24
+A127;steering;rack;rack saddle;781.0;-207.0;231.0;0.0;0.0;1.0;10;33
+A128;steering;rack;rack saddle;863.0;-207.0;231.0;0.0;0.0;1.0;10;33
+A129;steering;rack;rack saddle;781.0;207.0;231.0;0.0;0.0;1.0;10;33
+A130;steering;rack;rack saddle;863.0;207.0;231.0;0.0;0.0;1.0;10;33
+A131;injection;rail;intake;2946.0;12.0;707.0;0.0;0.0;1.0;6;27
+A132;injection;rail;intake;2946.0;307.0;707.0;0.0;0.0;1.0;6;27

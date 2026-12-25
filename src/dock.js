@@ -1,0 +1,183 @@
+const specs=/*STEER*/,groupDefs=[
+ ['panels','Панели кузова'],['hvac','Печка и обдув'],['glazing','Опоры стёкол'],['wheelair','Каналы колёс и щитки'],['lid','Крышка с жалюзи'],['extractor','Канал капота'],['glass','Остекление'],['fixtures','Крепёж панелей'],['lighting','Оптика'],['wheels','Колёса'],['cabin','Салон'],['floor','Пол и перегородки'],['tunnel','Центральный тоннель'],['drive','Силовой агрегат'],['cooling','Радиаторы'],['tank injection','Топливный модуль'],['pipes','Магистрали'],['clips','Хомуты'],['battery','Аккумулятор'],['steering','Рулевая рейка'],['links','Подвеска'],['supports','Опоры'],['frame rear','Рама'],['fit','Шаблоны посадки']];
+const panel=$('dock'),tree=$('tree'),nativeLook=$('surface'),dyn=$('dyn'),btns=$('buttons');
+$('slot').appendChild(document.querySelector('section'));document.body.appendChild(btns);
+document.querySelector('section p').hidden=true;
+for(let el of [document.querySelector('aside'),$('rig'),$('fem')])dyn.appendChild(el);
+dyn.insertAdjacentHTML('beforeend','<div id="rackUI" hidden><label>ХОД РЕЙКИ<input type="range" min="-42" max="42" value="0" id="rack"></label><div id="rackstatus"></div><small>Поворот при статической высоте. Ограничители требуют проверки.</small></div><div id="gasUI" hidden><select id="gas"><option value="">Три контура</option><option value="FuelFeed">Подача</option><option value="FuelReturn">Обратка</option><option value="FuelVent">Вентиляция</option></select><div id="gasstatus"></div><label><input id="ghost" type="checkbox" checked> Прозрачный кожух</label></div>');
+let ortho=new T.OrthographicCamera(-1,1,1,-1,1,60000),orthoOn=false,unitWidth=4620;ortho.up.set(0,0,1);
+function redraw(){
+ let targetCam=cam;
+ if(orthoOn){
+  let aspect=cam.aspect,span=unitWidth*cam.position.distanceTo(ctl.target)/9000;
+  ortho.left=-span/2;ortho.right=span/2;ortho.top=span/(2*aspect);ortho.bottom=-ortho.top;
+  ortho.position.copy(cam.position);ortho.quaternion.copy(cam.quaternion);ortho.updateProjectionMatrix();targetCam=ortho;
+  $('ruler').style.width=(500*$('plot').clientWidth/span)+'px'
+ }
+ renderer.render(scene,targetCam)
+}
+function resizeView(){
+ let w=$('plot').clientWidth,h=$('plot').clientHeight;cam.aspect=w/h;
+ renderer.setSize(w,h);cam.updateProjectionMatrix();draw()
+}
+const makeBtn=(parent,name,act)=>{let b=document.createElement('button');b.textContent=name;b.onclick=act;parent.appendChild(b);return b};
+function cameraPlane(k){
+ orthoOn=true;unitWidth=Math.max(k==1?2360:4680,(k==2?2310:1660)*cam.aspect);
+ ctl.target.set(2050,0,630);cam.position.copy(ctl.target).add(new T.Vector3(...[[0,-9000,0],[-9000,0,0],[0,-.00001,9000]][k]));ctl.update();$('ruler').hidden=false;draw()
+}
+function perspective(){
+ orthoOn=false;$('ruler').hidden=true;cam.fov=32;cam.updateProjectionMatrix()
+}
+function portrait(back=false){
+ perspective();cam.fov=2*Math.atan(Math.max(1540/(7410*cam.aspect),834/7410))*180/Math.PI;cam.updateProjectionMatrix();
+ ctl.target.set(back?2270:1810,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1590:1100));ctl.update();draw()
+}
+$('top').onclick=()=>cameraPlane(2);$('side').onclick=()=>cameraPlane(0);$('reset').onclick=()=>{perspective();mode===0?portrait():mode===9?paintFlow():reset()};
+makeBtn(btns,'Спереди',()=>cameraPlane(1));makeBtn(btns,'Сзади',()=>portrait(true));
+$('collapse').onclick=()=>{let c=document.body.classList.toggle('closed');$('collapse').textContent=c?'Панель ‹':'Скрыть панель ›';resizeView();if(mode===0&&!orthoOn)portrait()};
+const tlinks=['Кузов','Моторный отсек','Салон','Посадка в шлеме','Шасси','Рама','Задние раскосы','Подвеска','Развесовка','Поток воздуха','Все магистрали','Крепёж','Боковые радиаторы','Фары и фонари','Бак','Стенд подвески','Кручение рамы','Рулевое управление','Топливные магистрали','Центральный тоннель','Обдув и стёкла','Каналы колёс','Крест пола'];
+views[0][1]+=' steering injection tunnel extractor hvac glazing wheelair';views[1][1]=views[0][1];views[4][1]+=' steering injection tunnel';views[2][1]='frame cabin floor tunnel steering hvac';views[7][1]+=' steering supports';
+views.push(['Рулевое','steering wheels links cabin','Положение колёс'],['Топливо','pipes clips tank injection','Топливная система'],['Тоннель','tunnel pipes clips','Кабель, тормоза и трос КПП'],['Обдув','hvac glass glazing frame','Отопитель и крепления стёкол'],['Арки','wheelair extractor lighting wheels','Продувка арок и канал капота'],['Днище','frame rear tunnel','Х-образный пол · +2,8 % на стенде']);
+codes.push('steer','fuel-lines','tunnel','heater','arches','floor-x');
+let tabIndex=0,peakStack=0;
+const menuSets=[[],[0,1,2,20,21,22,17,18,19,10,12,13,14,7,5,6,11,4,3],[15,16,8,9]];
+function tabTo(n){
+ tabIndex=n;[...$('tabs').children].forEach((el,j)=>el.classList.toggle('active',j===n));
+ $('layerpanel').hidden=n!==0;$('viewpick').replaceChildren();$('viewpick').hidden=n===0;
+ if(n===0&&[8,9,15,16,17,18,19,10,12].includes(mode))jump(0);
+ for(let id of menuSets[n]){let b=makeBtn($('viewpick'),tlinks[id],()=>jump(id));b.classList.toggle('active',id===mode)}
+ $('scroll').scrollTop=0;sync()
+}
+[...$('tabs').children].forEach((b,j)=>b.onclick=()=>tabTo(j));
+function jump(i){ctl.enableRotate=true;history.replaceState(null,'','#'+codes[i]);show(i);if(tabIndex){for(let b of $('viewpick').children)b.classList.toggle('active',b.textContent===tlinks[i]);$('scroll').scrollTop=0}}
+const groupInputs=[];
+for(let [names,label] of groupDefs){
+ const keys=names.split(' '),div=document.createElement('div');div.className='layer';let cb=document.createElement('input');cb.type='checkbox';cb.id='see-'+keys[0];
+ let l=document.createElement('label');l.textContent=label;l.htmlFor=cb.id;div.append(cb,l);
+ cb.onchange=()=>{for(let k of keys)if(parts[k])parts[k].visible=cb.checked;sync()};
+ makeBtn(div,'Только',()=>{for(let k in parts)parts[k].visible=keys.includes(k);sync()});
+ tree.appendChild(div);groupInputs.push([keys,cb])
+}
+$('entire').onclick=()=>{peakStack=0;$('opacity').value=0;jump(0)};
+$('less').onclick=()=>{const peel=['panels fixtures lighting extractor wheelair','glass lid glazing','wheels','cabin hvac','floor tunnel','drive cooling tank battery injection','pipes clips','links steering supports'];
+ if(peakStack===peel.length)return $('entire').click();for(let key of peel[peakStack++].split(' '))if(parts[key])parts[key].visible=false;sync()};
+const rimExtras=[...bodyTrim.children,...cosmetics.children].filter(o=>o.isMesh&&[700,3380].some(x=>Math.abs(o.position.x-x)<=294)&&Math.abs(o.position.y)>=764&&o.position.z<588);
+function sync(){
+ for(let o of rimExtras)o.visible=parts.wheels.visible;
+ if(mode===9){cabinet();draw();return}
+ const use=nativeLook.checked;
+ for(let [keys,cb] of groupInputs)cb.checked=keys.some(k=>parts[k]?.visible);
+ let outer=use&&parts.panels.visible;faceParts(outer);
+ for(let g of ['frame','rear'])for(let o of parts[g].children){
+   if(!o.userData.framePaint)o.userData.framePaint=o.material.color.clone();
+   if(![5,6,22].includes(mode))o.material.color.copy(outer?new T.Color(0x343338):o.userData.framePaint)
+ }
+ cosmetics.visible=outer;bodyTrim.visible=styled.visible=outer;
+ stage.visible=!!(parts.wheels.visible&&parts.panels.visible&&mode!==9);
+ for(let obj of cosmetics.children){
+  if(obj===bodyTrim||obj===styled)continue;
+  if(obj.position.x===700||obj.position.x===3380)obj.visible=parts.wheels.visible;
+ }
+ const alpha=1-Number($('opacity').value)/100;
+ for(let gr of [parts.panels,styled,bodyTrim])gr.traverse(o=>{if(!o.isMesh||o.material===metal||o.material===softBlack||o.material===chrome)return;
+  if(!o.userData.finish){o.material=o.material.clone();o.userData.finish=[o.material.opacity,o.material.transparent]}
+  o.material.opacity=o.userData.finish[0]*alpha;o.material.transparent=alpha<1||o.userData.finish[1];o.material.depthWrite=alpha===1
+ });
+ cabinet();draw()
+}
+$('opacity').oninput=sync;nativeLook.onchange=()=>{setSkin();sync()};
+function cable(){
+ let key=$('gas').value;
+ for(let k of ['pipes','clips'])for(let o of parts[k].children){
+  o.visible=key?o.name===key||o.name===key+'_clips':o.name.startsWith('Fuel');
+  if(k==='pipes'&&o.visible){o.material.color.set(o.name==='FuelFeed'?0xe33523:o.name==='FuelReturn'?0x0b80cf:0x1da65a);o.material.emissive.copy(o.material.color).multiplyScalar(.22)}
+ }
+ for(let o of parts.tank.children){
+  let fade=$('ghost').checked&&!/valve|gland|port|plate/.test(o.name);o.material.transparent=fade;o.material.opacity=fade?.14:1;o.material.depthWrite=!fade
+ }
+ let route=paths.find(r=>r[0]===key);$('gasstatus').innerHTML=route?'Ø '+route[1]+' мм · '+route[2]+' мм · '+route[5]+' хом.':'<span style="color:#c53d32">● Подача</span> &nbsp; <span style="color:#066796">● Обратка</span><br><span style="color:#077149">● Вентиляция с клапаном</span>';
+ pose(760,1560,940,[2690,286,key?490:460]);draw()
+}
+$('ghost').onchange=$('gas').onchange=cable;
+function rackMove(){
+ let [mm,L,R]=specs[42+Number($('rack').value)];
+ $('rackstatus').textContent=mm+' мм  /  лев. '+L.angle.toFixed(1)+'°  /  прав. '+R.angle.toFixed(1)+'°';
+ for(let g of ['links','wheels','steering','cabin'])for(let o of parts[g].children){
+  let n=o.name;
+  if(!o.userData.neutral)o.userData.neutral=o.matrix.clone();
+  let mat=o.userData.neutral.clone();
+  if(g==='steering'&&n==='slide')mat.makeTranslation(0,mm,0);
+  if(g==='cabin'&&/^(spoke|steer)/.test(n)){
+   mat.makeTranslation(1540,-330,732).multiply(new T.Matrix4().makeRotationAxis(new T.Vector3(1,0,.32).normalize(),mm*.11)).multiply(new T.Matrix4().makeTranslation(-1540,330,-732))
+  }
+  if(n.startsWith('F')){
+   let r=n.startsWith('FL')?L:R,[a,b,c,d,e,f,g1,h,i]=r.R,[x,y,z]=r.x;
+   if(g==='wheels'||/_(hub|caliper|lug|base|outer|jointbase)/.test(n))mat.set(a,b,c,x,d,e,f,y,g1,h,i,z,0,0,0,1);
+   if(n.endsWith('_innerouter')){
+    let zero=specs[42][n.startsWith('FL')?1:2],u=new T.Vector3(...zero.start),v=new T.Vector3(...zero.end).sub(u).normalize(),target=new T.Vector3(...r.start),w=new T.Vector3(...r.end).sub(target).normalize();
+    mat.makeTranslation(...r.start).multiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(v,w))).multiply(new T.Matrix4().makeTranslation(-u.x,-u.y,-u.z))
+   }
+  }
+  o.matrix.copy(mat);o.matrixAutoUpdate=false;o.matrixWorldNeedsUpdate=true
+ }draw()
+}
+$('rack').oninput=rackMove;
+const floorMat=new T.MeshStandardMaterial({roughness:.96,color:0xbbbbbb});
+let ground=trim(new T.PlaneGeometry(110000,110000),floorMat,[2050,0,-3],[0,0,0],scene);ground.visible=false;
+let outdoors=null;
+function cabinet(){
+ let world=$('env').value==='yard'&&[0,1].includes(mode)&&parts.panels.visible;
+ grid.visible=$('env').value==='grid'||(!world&&[5,6,7,15,16,17].includes(mode));
+ wallSet.visible=world;ground.visible=world;scene.background=world?outdoors:null;scene.backgroundBlurriness=.065;scene.backgroundIntensity=.46;
+ scene.environment=outdoors||studio;scene.environmentIntensity=outdoors?.32:.29;
+ scene.backgroundRotation.set(Math.PI/2,0,0);scene.environmentRotation.copy(scene.backgroundRotation);
+ document.body.classList.toggle('studioMode',world);
+}
+$('env').onchange=()=>{cabinet();draw()};
+function startStudio(){
+ let raw=atob('/*HDR*/'),u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);
+ let decoded=new window.HDRLoader().parse(u.buffer);
+ outdoors=new T.DataTexture(decoded.data,decoded.width,decoded.height,T.RGBAFormat,decoded.type);
+ outdoors.mapping=T.EquirectangularReflectionMapping;outdoors.colorSpace=T.LinearSRGBColorSpace;outdoors.flipY=true;outdoors.magFilter=T.LinearFilter;outdoors.minFilter=T.LinearFilter;outdoors.needsUpdate=true;
+ let tex=new T.TextureLoader().load('data:image/jpeg;base64,/*ASPHALT*/',()=>draw());tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(28,28);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;floorMat.map=tex;floorMat.needsUpdate=true;
+ cabinet();draw()
+}
+const review=document.createElement('div');$('slot').appendChild(review);
+review.innerHTML='<button id="bayView">Выход за колесом</button> <button id="frameView">Крест и раскосы</button><div id="brNotes" hidden>Трубы выделены красным. По модели прибавка 5,98 кг и 21,5 % жёсткости на кручение. <br><button id="backFrame">Обычный вид</button></div>';
+$('bayView').onclick=()=>{jump(0);perspective();pose(1280,-1080,426,[990,-767,482])};
+$('frameView').onclick=()=>{if(!tabIndex)tabTo(1);jump(5);perspective();pose(3570,-3250,2530,[2160,0,733]);highlightFrame(true)};
+$('backFrame').onclick=()=>highlightFrame(false);
+function highlightFrame(on){
+ for(let group of ['frame','rear'])for(let o of parts[group].children){if(o.userData.framePaint)o.material.color.copy(o.userData.framePaint)}
+ for(let group of ['frame','rear'])for(let o of parts[group].children)if(/_(RA|LB)_roofX|_(LB|RB)_arch/.test(o.name)){
+  o.userData.base??=o.userData.framePaint||o.material.color.clone();o.material.color.copy(on?new T.Color(0xe1290f):o.userData.base)
+ }
+ $('brNotes').hidden=!on;draw()
+}
+function display(i){
+ highlightFrame(false);review.hidden=![0,5,6].includes(i);
+ $('bayView').hidden=i!==0;
+
+ $('rackUI').hidden=i!==17;$('gasUI').hidden=i!==18;document.querySelector('aside').hidden=i!==8;
+ if(i!==17){$('rack').value=0;rackMove()}
+ for(let o of parts.tank.children){o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true}
+ for(let g of ['wheels','links','cabin','steering'])for(let o of parts[g].children)o.visible=true;
+ if(i===17){
+ for(let g of ['wheels','links'])for(let o of parts[g].children)o.visible=o.name.startsWith('F');
+ for(let o of parts.cabin.children)o.visible=/^(steer|spoke|shaft)/.test(o.name);rackMove();pose(1390,-2040,1580,[998,0,397])
+ }else for(let ob of parts.cabin.children){if(/^(pan|back|wing|belt)/.test(ob.name))ob.visible=!nativeLook.checked;cabinLook.visible=nativeLook.checked}
+ if(i===18)cable();
+ if(i===19){
+  for(let gr of ['pipes','clips'])for(let o of parts[gr].children)o.visible=/^(BatteryPlus|RearBrake|ShiftCable|seal)/.test(o.name);
+  for(let o of parts.tunnel.children)o.visible=o.name!=='lid';
+  pose(-1450,-2210,2690,[1680,0,243])
+ }else for(let o of parts.tunnel.children)o.visible=true;
+ if(i===20)pose(1945,-1560,970,[1380,0,700]);
+ if(i===21)pose(-2040,-1710,1600,[535,0,414]);
+ if(i===22){pose(840,-1240,-3500,[1810,0,230]);for(let o of parts.frame.children)if(o.name.endsWith('floorX'))o.material.color.setHex(0xe1290f)}
+ if(!i)portrait();
+ if(i===9){cabinet();$('flowinfo').scrollIntoView({block:'nearest'});return}
+ sync()
+}
+window.onresize=resizeView;
+resizeView();

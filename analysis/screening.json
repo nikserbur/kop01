@@ -1,0 +1,28 @@
+{
+  "hip": 290,
+  "helm_centre": [
+    2162.476502165939,
+    910.3826015249086
+  ],
+  "helm_top": 1060.3826015249088,
+  "bar_top": 1166.5,
+  "delta_h": 106.11739847509125,
+  "bar_from_floor": 1021.5,
+  "tangent_gap": 111.39149685167422,
+  "bar_width": 1116,
+  "foot_cell_limit": 735,
+  "sensitivity": {
+    "roof_down": {
+      "average_mm_per_kN": 0.007676562047930508,
+      "peak_node_mm_per_kN": 0.008820921946502022
+    },
+    "roof_side": {
+      "average_mm_per_kN": 0.06519175263817377,
+      "peak_node_mm_per_kN": 0.08139618882489544
+    },
+    "roof_fore": {
+      "average_mm_per_kN": 0.22168859228713256,
+      "peak_node_mm_per_kN": 0.3592522527264698
+    }
+  }
+}

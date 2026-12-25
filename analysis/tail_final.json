@@ -1,0 +1,19 @@
+{
+  "start": {
+    "kg": 136.31670149056808,
+    "torsion": 16747.694644233074,
+    "bend": 10740.56727621815
+  },
+  "profiles": {
+    "arch": "brace",
+    "junction": "main",
+    "tail_top": "brace",
+    "tail_cross": "light",
+    "web": "med"
+  },
+  "kg": 135.34214912359084,
+  "K": 16801.337377680346,
+  "bend": 10762.326053563773,
+  "feasible": 31,
+  "tested": 512
+}

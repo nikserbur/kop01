@@ -1,0 +1,44 @@
+{
+  "sections": {
+    "front_rail": "main",
+    "front_web": "thin",
+    "rear_rail": "med",
+    "rear_web": "thin"
+  },
+  "old": {
+    "kg": 121.49511472841968,
+    "torsion": 9839.292289315965,
+    "bend": 10522.053646195009
+  },
+  "nominal": {
+    "kg": 130.56857106959288,
+    "torsion": 13543.948109198704,
+    "bend": 10548.819088994096
+  },
+  "best": {
+    "kg": 128.88632794867107,
+    "torsion": 13499.641090762696,
+    "bend": 10721.555728240157
+  },
+  "count": 400,
+  "pass_count": 149,
+  "first": {
+    "kg": 128.92284413123667,
+    "torsion": 13415.8991724614,
+    "bend": 10721.419632877467
+  },
+  "refinement": {
+    "arch": "med",
+    "tail_cross": "light",
+    "tail_top": "med"
+  },
+  "refined_count": 64,
+  "refined_pass": 1,
+  "arch": [
+    2790,
+    0,
+    955
+  ],
+  "geometries": 224,
+  "geometries_pass": 35
+}

@@ -40,9 +40,10 @@ function windTunnel(){
    for(let l=start+1;l<start+nx-1;l++){
     if(mask[l]===1)continue;
     let rho=0,u=0,v=0,w=0,h=l*19;
+    const wallMass=k?0:6*(f[h+6]+f[h+12]+f[h+13]+f[h+16]+f[h+17]);
     for(let q=0;q<19;q++){
      let a=l-offset[q],r=q;if(!j&&dy[q]===1){a+=nx;r=flip[q]}
-     let x=(!k&&dz[q]===1)?f[h+opp[q]]+6*wt[q]*U*dx[q]:(bounce[l]&(1<<q))?f[h+opp[q]]:f[19*a+r];
+     let x=(!k&&dz[q]===1)?f[h+opp[q]]+6*wallMass*wt[q]*U*dx[q]:(bounce[l]&(1<<q))?f[h+opp[q]]:f[19*a+r];
      tmp[q]=x;rho+=x;u+=dx[q]*x;v+=dy[q]*x;w+=dz[q]*x
     }
     u/=rho;v/=rho;w/=rho;
@@ -118,7 +119,7 @@ function windTunnel(){
    }
    return sum/Math.max(1,n)
   }
-  let dp=.6125*(speed/3.6)**2*(probe(82,14,16,5,11,true)-probe(108,5,12,5,7,false));
+  let dp=.6125*(speed/3.6)**2*(probe(82,14,16,5,11,true)-probe(108,8,12,5,7,false));
   // Trilinear interpolation guarded by solid-voxel and port tests. Midpoint integration.
   let cache=new Map();
   function get(a){if(cache.has(a))return cache.get(a);let v=sample(a);cache.set(a,v);return v}
@@ -162,6 +163,7 @@ function windTunnel(){
     }
     for(let i=0;i<20;i++)for(let j=0;j<9;j++)seed(14+((i*3+j*5)%11)*1.5,.4+i*1.1,1.66+j*2.85,0);
     for(let i=0;i<8;i++)for(let j=0;j<6;j++)seed(80.25,13.55+i*.72,5.25+j*1.22,1);
+    for(let i=0;i<5;i++)for(let j=0;j<7;j++)seed(59.3,14.4+i*.84,6+j*2.15,7);
     for(let i=0;i<6;i++)for(let j=0;j<6;j++)seed(24.7,1.5+2.6*i,16.3+j*1.1,4);
     for(let i=0;i<5;i++)for(let j=0;j<3;j++)seed(32.4,.4+i*1.17,6.1+j*1.14,2);
    }
@@ -196,9 +198,10 @@ function windTunnel(){
   for(let y of [13.8,14.7,15.6,16.5,17.4,18.3,19.2])for(let z of [5.4,7,8.6,10.2,11.8])trace(78,y,z,3);
   for(let y of [13,14.5,16])for(let z of [6,8.5,10.5])trace(86.5,y,z,1);
   for(let y of [13.5,15.5])for(let z of [11.65,12.65,13.65,14.55])trace(94.5,y,z,1);
-  for(let y of [6,8,10,12])for(let z of [5.2,6.1,7])trace(105.5,y,z,1);
+  for(let y of [9,10,11,12])for(let z of [5.2,6.1,7])trace(105.5,y,z,1);
   for(let y of [.5,2.6,4.7])for(let z of [6.3,7.5,8.5])trace(34.85,y,z,2);
   for(let y of [1,4.2,7.5,11,13,15.6])for(let z=16.5;z<=23;z+=.7)trace(93.7,y,z,4);
+  for(let y=14.3;y<18.5;y+=1)for(let z=6;z<19;z+=2)trace(59.3,y,z,7);
   const stats={planes:[6,116,158].map(planeStats),speed,warm,raw:[volume(86),volume(94),volume(105)]};
   postMessage({step,stats,points,hits,flux,arch,outlet,dp,re:Math.round(U*(4100/56)/(.074/3)),traces,field:{velocity,pressure,vectors,x0:-1904,y:(idx+.5)*56,width:nx,height:nz,step:56}})
  }

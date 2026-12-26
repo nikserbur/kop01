@@ -90,7 +90,7 @@ for s in [-1,1]:
   def loft(gap):return Solid.makeLoft([shell_section(t,gap) for t in (aa,bb)],True)
   shell=loft(2.5).cut(loft(0))
   # Local clearance pocket around the diagonal. Keep 2.5 mm of wall.
-  if 11<=j<=13:
+  if 11<=j<=14:
    a,b=[nodes[('L' if s<0 else 'R')+k] for k in ('b6','b7')]
    shell=loft(2.5).cut(cyl(a,b,25)).cut(loft(0).cut(cyl(a,b,27.5)))
   if j==1:
@@ -138,10 +138,10 @@ for s in [-1,1]:
  for x in [1480,1760]:
   part(g,'seat_cross'+str((s,x)),rect(x,s*339,188,30,613,12),steel)
   for y in [107,553]:stud(g,'seat_rail',(x,y*s,205),(0,0,1),8,28,'seat crossmember')
- for x,y,z,name,base in [(1294,734,330,'hinge_low','u2'),(1294,734,636,'hinge_top','u2'),(2204,706,609,'striker','C'),(3852,543,744,'socket','u7'),(2740,543,957,'latch','u5'),(3810,454,537,'exhaust','b7')]:
+ for x,y,z,name,base in [(1294,734,330,'hinge_low','u2'),(1294,734,636,'hinge_top','u2'),(2204,706,609,'striker','C'),(3852,543,deck_z(3840)-52,'socket','u7'),(2752,543,deck_z(2740)-52,'latch','u5'),(3810,454,537,'exhaust','b7')]:
   stay(g,name+str(s),(x,y*s,z),nodes[('L' if s==-1 else 'R')+base],18)
   stud(g,name,(x,s*y,z),(0,s,0),8,35,base)
- for x,z in [(1120,839),(1570,1128),(2130,1135),(2280,841)]:stud('fixtures','glass',(x,s*(708-95*(z-749)/421),z),(0,s,0),5,21,'window rail')
+ for x,z in [(1120,839),(1570,1128),(2130,1135),(2210,789)]:stud('fixtures','glass',(x,s*(706-95*(z-749)/386),z),(0,s,0),5,21,'window rail')
  for x,z in [(233,402),(1065,668),(2268,690),(3020,708),(3965,695)]:
   stud('fixtures','panel_tab',(x,864*s,z),(0,s,0),6,24,'fender land')
  for x in (1610,1780,1970,2150):stud('fixtures','sill',(x,731*s,180),(0,s,0),6,24,'sill rail')

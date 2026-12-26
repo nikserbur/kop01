@@ -1,36 +1,17 @@
 {
   "front_sign_consistent": false,
-  "front_gain_cases": [
-    {
-      "case": "moving",
-      "dx": 45,
-      "delta_front_N": 182.43620389865356,
-      "delta_rear_N": 12.424127303557725,
-      "delta_core_m3s": 0.01615194786538461
-    },
-    {
-      "case": "moving",
-      "dx": 32,
-      "delta_front_N": 195.36579975820456,
-      "delta_rear_N": -25.039194386113657,
-      "delta_core_m3s": -0.008992738113636378
-    },
-    {
-      "case": "gt8",
-      "dx": 45,
-      "delta_front_N": 264.01785339153844,
-      "delta_rear_N": -19.35114234612186,
-      "delta_core_m3s": -0.006338544342948692
-    },
-    {
-      "case": "gt8",
-      "dx": 32,
-      "delta_front_N": 193.47840975786352,
-      "delta_rear_N": -102.7048046430682,
-      "delta_core_m3s": -0.07509122003863647
-    }
-  ],
   "experimental_validation": false,
+  "front_range_N": [
+    -41.283784894198696,
+    110.36120173395456
+  ],
+  "matched_45mm": {
+    "core_ratio": 2.5160859245734564,
+    "delta_front_N": -61.93282752666666,
+    "delta_wake_cp": 0.02341054379940033,
+    "delta_reverse_fraction": 0.04944178628389162
+  },
   "required_m3s": 1.6245304091785966,
-  "predicted_m3s": 0.14199375389090912
+  "predicted_m3s": 0.4302264382568183,
+  "cooling_fraction": 0.2648312618994627
 }

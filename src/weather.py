@@ -38,7 +38,7 @@ for sg,ss in [(-1,'L'),(1,'R')]:
   add('glazing','gasket'+ss+str(i),cyl(a+normal*25.8,a+normal*29.68,16),bk)
  for i,k in enumerate([.20,.76]):
   a=np.array(nodes[ss+'C'])*(1-k)+np.array(nodes[ss+'B'])*k
-  tab('side'+str(i),a,(2278,(700-95*(a[2]-749)/386)*sg,a[2]))
+  tab('side'+str(i),a,(2211,(691-95*(a[2]-749)/386)*sg,a[2]))
  for i,z in enumerate([789,988]):
   k=(z-692)/417
   a=np.array(nodes[ss+'C'])*(1-k)+np.array(nodes[ss+'B'])*k

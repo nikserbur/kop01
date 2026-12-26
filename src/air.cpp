@@ -1,5 +1,9 @@
 // D3Q19 lattice Boltzmann, regularized BGK with Smagorinsky closure. Coordinates in millimetres. Half width by symmetry.
-// The body mask is an external envelope, including static wheels, side ducts and a slip ground plane (-DSLIP) or moving-wall diagnostic.
+// Envelope incl. stationary wheels & shrouded cooling ducts. DIFFUSE is a moving
+// Maxwell wall. SLIP is the shear-free control. LEGACY isolates the failing R5 wall.
+#if !defined(SLIP) && !defined(DENSITY) && !defined(LEGACY) && !defined(DIFFUSE)
+#define DIFFUSE
+#endif
 #include <cstdio>
 #include <string>
 #include <cstdlib>
@@ -26,16 +30,21 @@ double interp(double x, initializer_list<pair<double,double>> ps){
 // Two ducts over the arches exhausting above the continuous ramp, into the base.
 bool duct(double x,double y,double z){
  if(x<2795 || x>4100 || y<295|| y>1023)return false;
-#ifdef R43
+#if defined(R43)
  double inner=interp(x,{{2795,760},{2900,676},{2950,676},{3010,688},{3050,694},{3120,700},{3220,710},{3300,710},{3450,710},{3560,717},{3650,727},{3750,697},{3830,596},{3930,369},{4050,301}});
  double outer=interp(x,{{2795,988},{2900,974},{2950,974},{3010,970},{3050,967},{3120,951},{3220,942},{3300,938},{3450,938},{3560,932},{3650,916},{3750,884},{3830,740},{3930,556},{4050,497}});
  double lower=interp(x,{{2795,270},{2900,270},{2950,270},{3010,280},{3050,427},{3120,535},{3220,609},{3300,641},{3450,641},{3560,603},{3650,523},{3750,365},{3830,260},{3930,251},{4050,256}});
  double upper=interp(x,{{2795,676},{2900,676},{2950,685},{3010,716},{3050,730},{3120,737},{3220,738},{3300,738},{3450,738},{3560,738},{3650,704},{3750,506},{3830,348},{3930,363},{4050,363}});
-#else
+#elif defined(R5)
  double inner=interp(x,{{2795,760},{2900,676},{2950,676},{3010,688},{3050,694},{3120,700},{3220,700},{3300,700},{3450,700},{3560,700},{3650,694},{3750,675},{3800,617},{3830,550},{3880,441},{3950,345},{4050,301}});
  double outer=interp(x,{{2795,988},{2900,974},{2950,974},{3010,970},{3050,967},{3120,961},{3220,958},{3300,958},{3450,958},{3560,938},{3650,912},{3750,882},{3800,848},{3830,829},{3880,796},{3950,767},{4050,738}});
  double lower=interp(x,{{2795,270},{2900,270},{2950,270},{3010,280},{3050,427},{3120,535},{3220,609},{3300,641},{3450,641},{3560,603},{3650,523},{3750,365},{3800,270},{3830,255},{3880,251},{3950,251},{4050,256}});
  double upper=interp(x,{{2795,676},{2900,676},{2950,685},{3010,716},{3050,750},{3120,790},{3220,821},{3300,838},{3450,838},{3560,819},{3650,767},{3750,624},{3800,481},{3830,449},{3880,437},{3950,432},{4050,431}});
+#else
+ double inner=interp(x,{{2795,760},{2900,676},{2950,676},{3010,688},{3050,690},{3120,684},{3220,679},{3300,679},{3450,679},{3560,679},{3650,678},{3750,677},{3800,673},{3830,670},{3880,659},{3950,572},{4050,454}});
+ double outer=interp(x,{{2795,988},{2900,974},{2950,974},{3010,970},{3050,968},{3120,963},{3220,961},{3300,961},{3450,961},{3560,946},{3650,918},{3750,891},{3800,875},{3830,864},{3880,849},{3950,804},{4050,748}});
+ double lower=interp(x,{{2795,270},{2900,270},{2950,270},{3010,280},{3050,427},{3120,535},{3220,609},{3300,641},{3450,641},{3560,603},{3650,523},{3750,365},{3800,326},{3830,303},{3880,279},{3950,263},{4050,256}});
+ double upper=interp(x,{{2795,676},{2900,676},{2950,685},{3010,738},{3050,764},{3120,796},{3220,828},{3300,843},{3450,843},{3560,826},{3650,773},{3750,686},{3800,626},{3830,595},{3880,541},{3950,474},{4050,436}});
 #endif
  return y>=inner&&y<=outer&&z>=lower&&z<=upper;
 }
@@ -54,11 +63,22 @@ bool extractor(double x,double y,double z){
 // chord column even where the trailing edge is thinner than a cell.
 double mesh=56;
 bool wing(double x,double y,double z){
+ #if defined(FILLETS) && !defined(LOWMOUNT)
+ // Top saddle and swept upright. The sheet is represented by at least one voxel.
+ if(fabs(y-734)<mesh*.5){
+    if(z>771&&z<1148&&fabs(x-interp(z,{{771,3988},{862,3970},{1000,3835},{1100,3819},{1148,3854}}))<max(mesh*.6,29.))return true;
+    if(x>=3819&&x<=4033&&fabs(z-interp(x,{{3819,1129},{3872,1150},{3980,1147},{4033,1144}}))<max(16.,mesh*.501))return true;
+ }
+ #endif
  if(y>860 || x<3880 || x>4200)return false;
  double u=(x-3880)/320,zc=1090+84*u-82*u*(1-u);
  double ht=2+27*sqrt(4*u*(1-u))*(1.3-.6*u);
  if(fabs(z-zc)<=max(ht,mesh*.50001))return true;
+ #if defined(FILLETS) && !defined(LOWMOUNT)
+ return false;
+ #else
  return fabs(y-734)<mesh*.5 && fabs(x-3985)<46 && z>765 && z<zc;
+ #endif
 }
 bool solid(double x,double y,double z){
  #ifndef NO_WING
@@ -67,7 +87,14 @@ bool solid(double x,double y,double z){
  #ifndef BASE_NOSE
  // Passive chin and side lips, symmetric high-pressure ledges. Fixed ground clearance.
  #ifdef CLASSIC
- #if defined(R43) || defined(FLAT)
+ #if !defined(R5) && !defined(R43)
+ // Rounded fibre-glass bumper and recessed throat, no splitter.
+ if(x>=-305+max(0.,y-650)*.24 && x<0 && y<854){
+   double bottom=interp(x,{{-305,128},{-269,108},{-232,98},{-175,98},{-70,123},{0,145}});
+   double top=interp(x,{{-305,143},{-284,167},{-225,177},{-105,184},{-44,201},{0,244}});
+   if(z>=bottom && z<=top)return true;
+ }
+ #elif defined(R43) || defined(FLAT)
  if(x>=-235+max(0.,y-750)*.6&&x<50&&y<=870&&fabs(z-152.5)<max(7.5,mesh*.501))return true;
  if(x>=-155&&x<8&&fabs(y-861)<=mesh*.501&&z>145&&z<260+.52*x)return true;
  #else
@@ -88,7 +115,9 @@ bool solid(double x,double y,double z){
 
  #endif
  // Radiused undercut carried by the nose extension.
+ #if defined(R5) || defined(R43)
  if(x>=-165&&x<0&&y<810 && z>=150&&z<=228+.45*x)return true;
+ #endif
  #ifdef LOUVRE
  if(x>390&&x<840&&y>679&&y<830&&z>560)return false;
  #endif
@@ -100,12 +129,42 @@ bool solid(double x,double y,double z){
  if(y>641&&x>2795&&x<3890)top=max(top,interp(x,{{2795,756},{2960,772},{3120,812},{3220,843},{3300,860},{3450,860},{3560,842},{3650,787},{3750,750}}));
  #endif
  double cabin=interp(x,{{950,744},{1595,1135},{1690,1175},{2250,1175},{2330,1155},{3130,845},{3880,785}});
+ #ifdef FILLETS
+ // Continuous cowl to the tangent of the screen and twin sill ramps
+ // ending beneath the cooler mouth. Neither closes an aperture.
+ if(x>=638&&x<=1160&&y<590&&z>=714&&z<=interp(x,{{638,723},{740,744},{850,776},{950,814},{1050,856},{1160,871}}))return true;
+ #ifdef UNDERCUT
+ // Separate trial. A short lower lip lets air escape under the leading
+ // edge and into the wheel relief. Leave the cooler core and duct intact.
+ if(x>=2795 && x<3020 && y>775 && z<218)return false;
+ #else
+ if(x>=2220&&x<2795&&y>=710&&y<=interp(x,{{2220,786},{2420,832},{2610,922},{2795,991}})&&
+    z>=145&&z<=interp(x,{{2220,172},{2420,188},{2610,219},{2795,265}}))return true;
+ #endif
+ #endif
+ #ifdef FASTBACK
+ // The upper surface joins the roof to the root of the rear wing. No
+ // additional fairing outside the shoulders or across the diffuser ports.
+ if(x>=2330 && x<=4050 && y<620 && z>=729 && z<=1155-(x-2330)*365./1720)return true;
+ #endif
  if((fabs(y-765)<103&&hypot(x-700,z-293)<293)||(fabs(y-855)<127.5&&hypot(x-3380,z-293)<293))return true;
+ #if defined(R5) || defined(R43)
  if(z<145+max(0.,x-3510)*90/530)return false;
+ #else
+ if(z<145+max(0.,x-3510)*66/530)return false;
+
+
+ #endif
  if(x>1000&&x<1295&&y>675&&z>207&&z<653)return false;
  if(y>675&&hypot(x-700,z-293)<344)return false;
  // The liner isolates the two volumes. Use a one-cell numerical wall at coarse resolution.
- if(x>=2840&&x<4050&&y>=660&&y<966&&z<=top&&
+ if(x>=2840&&x<4050&&y>=660&&y<
+ #if defined(R5) || defined(R43)
+ 966
+ #else
+ min(w,966.)
+ #endif
+ &&z<=top&&
     z>interp(x,{{2900,222},{3010,230},{3050,363},{3120,479},{3220,553},{3300,585},{3450,585},{3560,547},{3650,467},{3750,309},{3830,205}}))return true;
  if(y>675&&hypot(x-3380,z-293)<339)return false;
  if(y<341&&x>321&&x<361&&z<671&&z>600)return true;
@@ -113,14 +172,29 @@ bool solid(double x,double y,double z){
  #ifndef R43
  if(x<950)top+=max(0.,1.-x/950.)*(-44+104*min(1.,max(0.,(y-400.)/240.)));
  #endif
+ #if !defined(R5) && !defined(R43)
+ if(x>1280&&x<2795)w=interp(x,{{1280,779},{1800,779},{2220,770},{2480,729},{2730,728},{2795,747}});
+ if(x>2795&&x<3910)top=max(top,interp(x,{{2795,755},{2960,772},{3120,812},{3300,865},{3450,865},{3560,846},{3650,793},{3750,755}}));
+ #endif
  if(y<w&&z<=top)return true;
+ #if !defined(R5) && !defined(R43)
+ double side=706-.246*max(0.,z-749)+interp(x,{{2200,0},{2530,0},{2800,32},{3290,14},{3880,-42}});
+ return x>=950&&x<=3880&&z<=cabin&&y<side;
+ #else
  return x>=950&&x<=3880&&z<=cabin&&y<718-.207*max(0.,z-737);
+ #endif
 }
 int main(int argc,char** argv){
  int dx=atoi(argv[1]);mesh=dx;int nx=12300/dx,ny=3400/dx,nz=2900/dx,N=nx*ny*nz;
+ #ifdef CHANNEL
+ nx=12;ny=7;nz=CHANNEL+2;N=nx*ny*nz;
+ #endif
  int steps=atoi(argv[2]),nt=atoi(argv[3]),avg=steps/4;
  const float Re=argc>5?atof(argv[5]):20000.f;
  float tau=.5f+3*U*(4100.f/dx)/Re;
+ #ifdef CHANNEL
+ tau=.57f; // developed Couette in a small periodic box
+ #endif
  int delta[19];Cell initial;
  for(int q=0;q<19;q++){delta[q]=cx[q]+nx*(cy[q]+ny*cz[q]);float e=cx[q]*U;initial.f[q]=weight(q)*(1+3*e+4.5f*e*e-1.5f*U*U);}
  vector<Cell> f(N,initial),g(N,initial);vector<unsigned char> mask(N),core(N),inside(N);vector<unsigned int> bounce(N);vector<float> fields(4*N,0);
@@ -131,7 +205,16 @@ int main(int argc,char** argv){
   float V=U*t*t*(3-2*t);
   for(int q=0;q<19;q++){float e=cx[q]*V;f[l].f[q]=g[l].f[q]=weight(q)*(1+3*e+4.5f*e*e-1.5f*V*V);}
  }
- #ifdef EMPTY
+ #ifdef FANBOX
+ // Dead-headed shroud. Exact still-air equilibrium either side of the disc.
+ mask[l]=!(X>2450&&X<3600&&Y>470&&Y<950&&Z>280&&Z<740);
+ inside[l]=!mask[l];
+ float ratio=(x>int((2984.+3400.)/dx))?1+750.*U*U/(1.225*(100./3.6)*(100./3.6)):1;
+ for(int q=0;q<19;q++)f[l].f[q]=g[l].f[q]=weight(q)*ratio;
+ #elif defined(CHANNEL)
+ mask[l]=(z>=CHANNEL);
+ for(int q=0;q<19;q++)f[l].f[q]=g[l].f[q]=weight(q);
+ #elif defined(EMPTY)
  f[l]=g[l]=initial;
  #else
  mask[l]=solid(X,Y,Z);core[l]=matrix(X,Y,Z);inside[l]=duct(X,Y,Z);
@@ -157,11 +240,31 @@ int main(int argc,char** argv){
  struct Port{int i,q,station;};
  vector<Wall> walls; vector<Port> ports; vector<int> cores;
  vector<int>spin(N,-1);vector<Cell> roll;
+ #ifdef FAN
+ // Uniform pressure-rise disc in a shroud. Assumed shutoff head (Pa) and
+ // free flow per side (m^3/s), at 100 km/h. Includes reaction on the car.
+ struct Link{int i,q;double z;};
+ vector<Link> actuators;
+ vector<unsigned int> boost(N);
+ const int disc=int((2984.+3400.)/dx);
+ float jump=0;
+ #ifdef FANBOX
+ jump=750.*U*U/(1.225*(100./3.6)*(100./3.6));
+ #endif
+ #endif
  const int station[]={int(6325./dx+.5)-1,int(6780./dx+.5)-1,int(7420./dx+.5)-1};
  for(int k=0;k<nz-1;k++)for(int j=0;j<ny-1;j++)for(int x=1;x<nx-1;x++){
   int i=x+nx*(j+ny*k);
   if(mask[i])continue;
   if(core[i])cores.push_back(i);
+  #ifdef FAN
+  if(x==disc&&inside[i])for(int q:{1,7,9,11,13}){
+    int a=i+delta[q];if(!inside[a]||mask[a]||(bounce[i]&(1u<<back[q])))continue;
+    actuators.push_back({i,q,(k+.5+.5*cz[q])*dx});
+    boost[a]|=1u<<q;
+    boost[i]|=1u<<back[q];
+  }
+  #endif
   if(bounce[i])for(int q=1;q<19;q++)if((bounce[i]>>q)&1u){
    double X=(x+.5-.5*cx[q])*dx-3400,Z=(k+.5-.5*cz[q])*dx;
    float move=0;
@@ -178,6 +281,16 @@ int main(int argc,char** argv){
   if(inside[i])for(int a=0;a<3;a++)if(x==station[a])
    for(int q:{1,7,9,11,13})if(inside[i+delta[q]]&&!(bounce[i]&(1u<<back[q])))ports.push_back({i,q,a});
  }
+ #ifdef SPIN
+ // Stairs: remove spurious normal mass sources per connected patch.
+ for(int i=0;i<N;i++)if(spin[i]>=0){
+   auto &cell=roll[spin[i]];
+   float amount=0,ws=0;
+   for(int q=1;q<19;q++)if((bounce[i]>>q)&1u){amount+=cell.f[q];ws+=weight(q);}
+   for(int q=1;q<19;q++)if((bounce[i]>>q)&1u)cell.f[q]-=amount*weight(q)/ws;
+ }
+ for(auto &e:walls)if(spin[e.i]>=0)e.move=roll[spin[e.i]].f[e.q];
+ #endif
  FILE* log=fopen((string(argv[4])+".csv").c_str(),"w");
  fprintf(log,"step,front_N,rear_N,drag_N,core_m3s,arch_m3s,nozzle_m3s\n");
  auto diagnose=[&](int step){
@@ -199,6 +312,14 @@ int main(int argc,char** argv){
    drag+=m*X;down-=m*Z;
    pitch+=m*(X*(l/(nx*ny)+.5)*dx-Z*((l%nx+.5)*dx-4100));
   }
+  #ifdef FAN
+  for(auto [i,q,z]:actuators){
+    // Reaction to both opposed populations, including edge links.
+    double force=2*weight(q)*jump;
+    drag-=force;down+=cz[q]*force;
+    pitch+=force*(cz[q]*((disc+1)*dx-4100)-z);
+  }
+  #endif
   double scale=k*1.225*v*v/(U*U);
   fprintf(log,"%d,%.8f,%.8f,%.8f,%.9f,%.9f,%.9f\n",step,(down-pitch/2680.)*scale,pitch/2680.*scale,drag*scale,vol[0]*k*v/U,vol[1]*k*v/U,vol[2]*k*v/U);
   fflush(log);
@@ -211,10 +332,19 @@ int main(int argc,char** argv){
  for(int i=b+1;i<b+nx-1;i++){
  if(mask[i])continue;
  float rho=0,u=0,v=0,w=0,ff[19];
+ #if defined(DIFFUSE) || defined(DENSITY)
+ float wallrho=k?0:6*(f[i].f[6]+f[i].f[12]+f[i].f[13]+f[i].f[16]+f[i].f[17]);
+ #endif
  #pragma clang loop unroll(full)
  for(int q=0;q<19;q++){
  int a=i-delta[q],r=q;if(!j&&cy[q]==1){a+=nx;r=flip[q];}
- #ifdef SLIP
+ #ifdef DIFFUSE
+ // Re-emit the *outgoing* normal mass flux at the belt equilibrium.
+ // The five upward weights sum to 1/6. No normal mass source at k=0.
+ float h=(!k&&cz[q]==1)?wallrho*initial.f[q]:(bounce[i]&(1u<<q))?f[i].f[back[q]]:f[a].f[r];
+ #elif defined(DENSITY)
+ float h=(!k&&cz[q]==1)? f[i].f[back[q]]+6*weight(q)*U*cx[q]*wallrho : (bounce[i]&(1u<<q))?f[i].f[back[q]]:f[a].f[r];
+ #elif defined(SLIP)
  if(!k&&cz[q]==1){a+=nx*ny;r=zflip[r];}
  float h=(bounce[i]&(1u<<q))?f[i].f[back[q]]:f[a].f[r];
  #else
@@ -222,6 +352,11 @@ int main(int argc,char** argv){
  #endif
  #ifdef SPIN
  if(spin[i]>=0)h+=roll[spin[i]].f[q];
+ #endif
+ #ifdef FAN
+ // A pressure jump is a paired, mass-conserving correction on links.
+ // For a static planar disc it exactly joins equilibria separated by dp/cs².
+ if(boost[i]&(1u<<q))h+=weight(q)*cx[q]*jump;
  #endif
  ff[q]=h;rho+=h;u+=cx[q]*h;v+=cy[q]*h;w+=cz[q]*h;
  }
@@ -258,6 +393,9 @@ int main(int argc,char** argv){
  // second non-equilibrium moment, evaluated before collision.
  float norm=sqrtf(2*(xx*xx+yy*yy+zz*zz+2*(xy*xy+xz*xz+yz*yz)));
  float om=2.f/(tau+sqrtf(tau*tau+18.f*.16f*.16f*norm/rho));
+ #ifdef CHANNEL
+ om=1.f/tau;
+ #endif
  float term=1-1.5f*(u*u+v*v+w*w);
  #pragma clang loop unroll(full)
  for(int q=0;q<19;q++){float e=u*cx[q]+v*cy[q]+w*cz[q];
@@ -265,9 +403,25 @@ int main(int argc,char** argv){
       2*(cx[q]*cy[q]*xy+cx[q]*cz[q]*xz+cy[q]*cz[q]*yz);
  g[i].f[q]=weight(q)*(4.5f*(1-om)*h+rho*(term+3*e+4.5f*e*e));}
  }
+ #ifdef CHANNEL
+ g[b]=g[b+nx-2];
+ #endif
  g[b+nx-1]=g[b+nx-2];
+ #ifdef CHANNEL
+ g[b+nx-1]=g[b+1];
+ if(j==ny-2)for(int ii=0;ii<nx;ii++)g[b+nx+ii]=g[b+ii];
+ #endif
  }
- sync.arrive_and_wait();if(!t){f.swap(g);if(step%10<=1)diagnose(step);if(step%250==0){fprintf(stderr,"dx=%d %d/%d tau=%.6f\n",dx,step,steps,tau);fflush(stderr);}}sync.arrive_and_wait();
+ sync.arrive_and_wait();if(!t){f.swap(g);if(step%10<=1)diagnose(step);
+ #ifdef FAN
+ double qflow=0;
+ for(auto [ix,q,z]:actuators)
+   qflow+=f[ix].f[q]-f[ix+delta[q]].f[back[q]]+weight(q)*jump;
+ double v=100./3.6;
+ qflow=max(0.,qflow*dx*dx*1e-6*v/U);
+ jump=3*250*max(0.,1-qflow*qflow/(.55*.55))*U*U/(1.225*v*v);
+ #endif
+ if(step%250==0){fprintf(stderr,"dx=%d %d/%d tau=%.6f\n",dx,step,steps,tau);fflush(stderr);}}sync.arrive_and_wait();
  }});
  for(auto &t:threads)t.join();
  fclose(log);for(auto &x:fields){x/=(steps/10-(steps-avg)/10+(steps+9)/10-(steps-avg+9)/10);if(!isfinite(x))return 2;}

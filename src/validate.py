@@ -1,5 +1,7 @@
 from layout import *
 from cad import parts,rotated
+from wing_check import check
+check(parts,out)
 import cadquery as cq
 stats={}
 for name in ['Kop01','Service','Frame']:

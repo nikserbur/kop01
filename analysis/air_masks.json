@@ -1,0 +1,70 @@
+{
+  "reference5_45": {
+    "occupied": 27010,
+    "mismatch": 0
+  },
+  "road6_45": {
+    "occupied": 26804,
+    "mismatch": 0
+  },
+  "road6_36": {
+    "occupied": 52090,
+    "mismatch": 0
+  },
+  "road6_32": {
+    "occupied": 72363,
+    "mismatch": 0
+  },
+  "long6_45": {
+    "occupied": 27616,
+    "mismatch": 0
+  },
+  "long6_36": {
+    "occupied": 53671,
+    "mismatch": 0
+  },
+  "long6_32": {
+    "occupied": 74548,
+    "mismatch": 0
+  },
+  "road7_45": {
+    "occupied": 27804,
+    "mismatch": 0
+  },
+  "road7_36": {
+    "occupied": 54011,
+    "mismatch": 0
+  },
+  "road7_32": {
+    "occupied": 75075,
+    "mismatch": 0
+  },
+  "lower7_45": {
+    "occupied": 27803,
+    "mismatch": 0
+  },
+  "cut7_45": {
+    "occupied": 27697,
+    "mismatch": 0
+  },
+  "cut7_32": {
+    "occupied": 74815,
+    "mismatch": 0
+  },
+  "slip7_45": {
+    "occupied": 27804,
+    "mismatch": 0
+  },
+  "fan7_45": {
+    "occupied": 27804,
+    "mismatch": 0
+  },
+  "slip6_45": {
+    "occupied": 26804,
+    "mismatch": 0
+  },
+  "fan6_45": {
+    "occupied": 26804,
+    "mismatch": 0
+  }
+}

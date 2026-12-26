@@ -51,12 +51,6 @@ for(let s of [-1,1]){
  }
  for(let x of [1690,2030])roundedPart(bodyTrim,[x,s*657,964],[10,8,170],4,metal,[s*.241,0,0]);
  roundedPart(bodyTrim,[1858,s*659,964],[331,4,150],2,new T.MeshStandardMaterial({color:0x4c6375,transparent:true,opacity:.23,roughness:.2}),[s*.241,0,0]);
- const rearC=[ [2540,705,767],[2270,613,1145],[2330,611,1155],[3130,646,847],[3880,650,786],[3887,661,746] ];
- let outline=new T.Shape(rearC.map(([x,yy,z])=>new T.Vector2(x,z)));
- let cover=trim(new T.ExtrudeGeometry(outline,{depth:12,bevelEnabled:true,bevelSize:6,bevelThickness:6,bevelSegments:5}),lacquer,[0,s*622,0],[0,0,0],bodyTrim);
- cover.rotation.x= Math.PI/2;cover.position.y=s*622;
- 
- 
  pathGeo(bodyTrim,[[1390,s*753,179],[1700,s*759,179],[2220,s*756,179],[2490,s*743,185]],21,seal);
  pathGeo(bodyTrim,[[2210,773*s,732],[2210,774*s,636],[2210,779*s,331],[2210,778*s,219]],5,seal);
  

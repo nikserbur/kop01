@@ -78,6 +78,11 @@ for(let [names,label] of groupDefs){
  makeBtn(div,'Только',()=>{for(let k in parts)parts[k].visible=keys.includes(k);sync()});
  tree.appendChild(div);groupInputs.push([keys,cb])
 }
+function sideCorner(){
+ if(mode!==0)jump(0);perspective();pose(-1240,-2490,420,[2380,-690,715]);
+}
+$('aftView').onclick=sideCorner;
+$('aftWind').onclick=()=>{$('flowSeed').selectedIndex=6;$('windMode').selectedIndex=1;$('quickFlow').click()};
 $('entire').onclick=()=>{peakStack=0;$('opacity').value=0;jump(0)};
 $('less').onclick=()=>{const peel=['panels fixtures lighting extractor wheelair','glass lid glazing','wheels','cabin hvac','floor tunnel','drive cooling tank battery injection','pipes clips','links steering supports'];
  if(peakStack===peel.length)return $('entire').click();for(let key of peel[peakStack++].split(' '))if(parts[key])parts[key].visible=false;sync()};
@@ -178,7 +183,7 @@ $('slot').insertAdjacentHTML('beforeend','<div id="fitWarn" hidden>От пола
 function display(i){
  channelScreen(i);
  $('fitWarn').hidden=![3,5].includes(i);
- $('quickForce').classList.toggle('active',i===23);$('quickFlow').classList.toggle('active',i===9);
+ $('quickForce').classList.toggle('active',i===23);$('quickFlow').classList.toggle('active',i===9&&$('scalar').value!=='study');$('study').classList.toggle('active',i===9&&$('scalar').value==='study');
  $('pressureUI').hidden=i!==23;
  for(let arrow of axleArrows)arrow.visible=false;
  for(let o of parts.panels.children)if(/^(aerofoil|foil)/.test(o.name))o.visible=true;
@@ -227,11 +232,11 @@ function profileScale(camera){
   for(const x0 of [x,X])result+=line(x0,y-4,x0,y+4)+line(x0,y,x0,at(0,c)[1],'ext');
   result+=textAt((x+X)/2,y-8,label,large?'overall':'')
  }
- dim(-440,950,1500,790,'Нос до стекла · 1 390');
+ dim(-305,950,1500,790,'Нос до стекла · 1 255');
  dim(950,2330,1500,1180,'Кабина · 1 380');
  dim(2330,4200,1500,1177,'Корма · 1 870');
  dim(700,3380,-276,0,'База · 2 680');
- dim(-440,4200,-539,-35,'Длина с крылом · 4 640 мм',true);
+ dim(-305,4200,-539,-35,'Длина с крылом · 4 505 мм',true);
  const [x,y]=at(4430,0),Y=at(4430,1175)[1];
  result+=line(x,y,x,Y)+line(x-4,y,x+4,y)+line(x-4,Y,x+4,Y)+textAt(x,Y-8,'1 175');
  profile.innerHTML=result

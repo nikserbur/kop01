@@ -45,3 +45,11 @@ section{position:static;max-width:none;line-height:1.45}section p,aside p{displa
 #profileScale text{font-weight:550;paint-order:stroke;stroke:#f9fbfc;stroke-width:4;stroke-linejoin:round;fill:#144557;text-anchor:middle}
 #profileScale .ext{opacity:.42;stroke-dasharray:3 3}
 #profileScale .overall{font-weight:700;font-size:14px}
+
+#zoneUI select{padding:7px;margin:0 0 4px}
+#airhint .studyGrid{grid-template-columns:30px 1.1fr 1.1fr 1fr;gap:0;padding:4px 2px;font-size:12px}
+#airhint .studyGrid>*{text-align:right;padding:2px 3px}
+#airhint .studyGrid>*:nth-child(4n+1){text-align:center}
+#airhint details{margin:6px 0}
+#airhint summary{cursor:pointer;color:#086a69;font-weight:600}
+@media(max-width:640px){#dock .quick{grid-template-columns:1fr 1fr}}

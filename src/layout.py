@@ -39,7 +39,9 @@ def length(a,b):return math.dist(nodes[a],nodes[b])
 def lid(u,v,angle=0):
  x,z=p['hinge']; a=math.radians(angle)
  return (x-u*math.cos(a)+v*math.sin(a),z+u*math.sin(a)+v*math.cos(a))
-lidpts=[(0,0),(750,60),(1550,370),(1460,0),(0,-30)]
+roof_slope=(1155-p['tail_deck_z'])/(p['tail_transition_x']-p['roof_break_x'])
+def deck_z(x):return p['tail_deck_z']+roof_slope*(p['tail_transition_x']-x)
+lidpts=[(0,0),(1542,1542*roof_slope),(1342,766-p['hinge'][1]),(0,754-p['hinge'][1])]
 def envelope(a):
  r=math.radians(a);x,z=p['hip_x'],p['hip_z']
  return (x+490*math.sin(r),z+490*math.cos(r),z+490*math.cos(r)+280)
@@ -71,7 +73,7 @@ def final_sections():
    bars[i]=a,b,q.get(key,t)
 if (out/'choice.json').exists():final_sections()
 front_u=p['hinge'][0]-p['lid_front']
-cappts=[(0,0),(750,60),(front_u,60+(front_u-750)*345/800)]
+cappts=[(0,0),(542,542*roof_slope),(front_u,front_u*roof_slope)]
 
 # A physical node at the crossing avoids two intersecting, uncoupled beams.
 def roof_package(coords,members,cross=True,fan=True,fan_profile='main'):

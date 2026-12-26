@@ -43,8 +43,8 @@ for(let s of [-1,1]){
    let a=i*Math.PI/36;trim(new T.BoxGeometry(4,x===700?176:227,3),tire,[x+292*Math.cos(a),s*y,293+292*Math.sin(a)],[0,-Math.PI/2-a,.18*Math.sin(i)],bodyTrim)
   }
  }
- for(let y of [265,532])pathGeo(bodyTrim,[[976,s*(y-115),770],[989,s*y,777],[1009,s*(y+98),790]],6,seal);
- pathGeo(bodyTrim,[[977,s*586,769],[985,s*496,775],[989,s*311,778]],5,softBlack);
+ for(let y of [265,532])pathGeo(bodyTrim,[[1162,s*(y-115),878],[1180,s*y,890],[1200,s*(y+98),901]],6,seal);
+ pathGeo(bodyTrim,[[1160,s*586,878],[1176,s*496,887],[1180,s*311,890]],5,softBlack);
  roundedPart(bodyTrim,[3949,s*838,508],[160,145,111],26,lacquer);
 }
 for(let ob of cosmetics.children){
@@ -105,13 +105,13 @@ for(let s of [-1,1]){
   trim(new T.CylinderGeometry(43,43,23,48),glassTail,[4073,s*y,614],[0,0,Math.PI/2],bodyTrim);
   for(let r of [14,22,32,40])trim(ring(r,1.5),glassTail,[4085,s*y,614],[0,hpi,0],bodyTrim)
  }
- pathGeo(bodyTrim,[[953,s*709,744],[1585,s*618,1128],[1700,s*610,1164],[2230,s*612,1164],[2322,s*613,1142],[2528,s*704,758]],14,lacquer);
+ pathGeo(bodyTrim,[[953,s*709,744],[1585,s*618,1128],[1700,s*610,1164],[2230,s*612,1164],[2320,s*611,1144]],10,lacquer);
  pathGeo(bodyTrim,[[950,s*706,744],[1595,s*611,1135],[1690,s*611,1174],[2245,s*611,1174],[2330,s*611,1155]],4.5,seal);
  pathGeo(bodyTrim,[[1329,788*s,210],[1341,787*s,207],[2201,788*s,208],[2210,790*s,218]],3,seal);
 }
 
 roundedPart(bodyTrim,[4064,0,615],[17,76,58],7,new T.MeshStandardMaterial({color:0xff2e0d,emissive:0x8e0804}));
-for(let o of parts.glass.children)if(o.name==='windshield'||o.name.startsWith('sideglass')){o.material.color.setHex(0x687078);o.material.opacity=.215}
+for(let o of parts.glass.children)if(o.name==='windshield'||o.name.startsWith('sideglass')||o.name.startsWith('rear_quarter')){o.material.color.setHex(0x687078);o.material.opacity=.215}
 for(let o of parts.lid.children)if(o.name.startsWith('louvre'))o.material=softBlack;
 for(let o of parts.lid.children)if(o.name.startsWith('ventedCover'))o.material=softBlack;
 
@@ -120,5 +120,11 @@ pathGeo(bodyTrim,[[1590,-612,1138],[1610,0,1148],[1590,612,1138]],13,lacquer);
 pathGeo(bodyTrim,[[2320,-610,1149],[2320,0,1151],[2320,610,1149]],11,lacquer);
 for(let s of [-1,1]){
  pathGeo(bodyTrim,[[975,s*692,757],[1250,s*649,915],[1595,s*607,1126]],6,seal);
- pathGeo(bodyTrim,[[2330,s*617,1158],[2680,s*619,1022],[3130,s*617,855],[3874,s*620,790]],10,lacquer);
+ pathGeo(bodyTrim,[[2320,s*611,1144],[2350,s*615,1149],[2470,s*620,1125],[3000,s*620,1013],[3550,s*620,896],[3872,s*620,828]],8,lacquer);
+ // Continuous recessed rubber edging, no fasteners through the viewing area.
+ pathGeo(bodyTrim,[[2207,s*616,1135],[2320,s*616,1135]],6,seal);
+ pathGeo(bodyTrim,[[2320,s*614,1135],[2530,s*705,766]],6,seal);
+ pathGeo(bodyTrim,[[2530,s*707,766],[2207,s*707,766]],6,seal);
+ pathGeo(bodyTrim,[[2209,s*706,762],[2209,s*615,1135]],13,seal);
+ pathGeo(bodyTrim,[[2204,s*786,751],[2204,s*785,480],[2204,s*784,215]],5,seal);
 }

@@ -36,7 +36,7 @@ for s in [-1,1]:
  for x in [1170,1590,2050,2610,2830]:
   fix('floor','undershield',(x,s*530,145),(0,0,-1),6,17,5)
  for x in (1330,1734,2184,2710):fix('floor','sideLip'+str(s),(x,747*s,152),(0,0,1),6,9,7)
- for x in [-114,-38]:fix('floor','splitter',(x,828*s,169),(0,0,1),6,9,19)
+ for y in [808,831]:fix('panels','chin',(0,y*s,187),(1,0,0),6,9,4)
  for x in [35,222]:fix('floor','apron',(x,659*s,160),(0,0,1),8,20,15)
  for z in [302,622]:
   add('fixtures','hinge_'+str(s)+'_'+str(z),assemble([rect(1318,746*s,z,57,22,65),cyl((1294,760*s,z-5),(1294,760*s,z+70),8)]),steel)
@@ -45,9 +45,9 @@ for s in [-1,1]:
  for x in [2810,2844]:
   for z in [249,690]:fix('panels','outer_scoop'+str(s),(x,997.5*s,z),(0,s,0),5,16,9)
  for x in [3920,4050]:fix('panels','lip',(x,734*s,762+(x-3880)*45/220),(0,0,1),6,17,32)
- fix('lid','side_rail'+str(s)+'1',(2740,s*543,785+60+(1140-750)*.43125+2),(0,0,1),8,22,16)
- fix('lid','side_rail'+str(s)+'0',(3840,s*543,785+40*.08+2),(0,0,1),8,22,16)
- for j in [3590,3860]:fix('floor','diffuser',(j,557*s,151+(j-3510)*90/530),(0,0,1),6,16,6)
+ fix('lid','side_rail'+str(s)+'1',(2740,s*543,deck_z(2740)-6),(0,0,1),8,15,16)
+ fix('lid','side_rail'+str(s)+'0',(3840,s*543,deck_z(3840)-6),(0,0,1),8,15,16)
+ for j in [3590,3860]:fix('floor','diffuser',(j,557*s,151+(j-3510)*66/530),(0,0,1),6,16,6)
 dump('mounts','id part X Y Z nominal_mm pad',hardware)
 # Reinforced bulkhead volume, separate fuel enclosure; no fluid line traverses the cockpit.
 add('pipes','master_envelope',box(480,-258,313,151,134,94),steel)

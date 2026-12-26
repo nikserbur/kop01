@@ -73,10 +73,11 @@ function meanTunnel(){
    if(line.length>4)traces.push([kind,line])
   }
   for(let y=16;y<1350;y+=222/density)for(let z=52;z<1550;z+=309/density)trace(-1290,y,z,0);
+  for(let y=803;y<1030;y+=100/density)for(let z=308;z<1120;z+=190/density)trace(1410,y,z,7);
   for(let y=764;y<=998;y+=38)for(let z=310;z<675;z+=74)trace(2590,y,z,3);
   for(let y=730;y<950;y+=51)for(let z=312;z<658;z+=66)trace(2910,y,z,1);
   for(let y=727;y<=938;y+=64)for(let z=677;z<=820;z+=52)trace(3380,y,z,1);
-  for(let y=385;y<735;y+=80)for(let z=286;z<430;z+=53)trace(4025,y,z,1);
+  for(let y=470;y<747;y+=60)for(let z=286;z<430;z+=53)trace(4025,y,z,1);
   for(let y=8;y<320;y+=53)for(let z=350;z<500;z+=44)trace(65,y,z,2);
   for(let y=16;y<910;y+=152)for(let z=920;z<1420;z+=45)trace(3180,y,z,4)
  }
@@ -87,11 +88,12 @@ function meanTunnel(){
     const wave=steps/72;
     seed(2590,745+(i+((wave*7)%17)/17)*36,286+(j+((wave*11)%23)/23)*59,1)
   }
+  for(let y=808;y<1030;y+=54)for(let z=326;z<1100;z+=119)seed(1410,y,z,7);
   for(let y=28;y<310;y+=65)for(let z=340;z<490;z+=60)seed(-86,y,z,2);
   for(let y=28;y<900;y+=168)for(let z=920;z<1400;z+=90)seed(3100,y,z,4);
   // Distinct internal markers are never counted as air that entered at the intake.
   if(steps%360===0)for(let x of [2930,3380,4010])for(let j=0;j<4;j++)for(let k=0;k<3;k++)
-   seed(x,(x===4010?410:740)+j*(x===4010?81:53),(x===2930?334:x===3380?690:294)+k*(x===2930?124:48),5)
+   seed(x,(x===4010?478:740)+j*(x===4010?77:53),(x===2930?334:x===3380?690:294)+k*(x===2930?124:48),5)
  }
  function tick(){
   if(steps%72===0)pulse();

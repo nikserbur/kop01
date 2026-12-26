@@ -74,13 +74,13 @@ A072;supports;seat_rail;seat crossmember;1760.0;-553.0;205.0;0.0;0.0;1.0;8;28
 A073;supports;hinge_low;u2;1294.0;-734.0;330.0;0.0;-1.0;0.0;8;35
 A074;supports;hinge_top;u2;1294.0;-734.0;636.0;0.0;-1.0;0.0;8;35
 A075;supports;striker;C;2204.0;-706.0;609.0;0.0;-1.0;0.0;8;35
-A076;supports;socket;u7;3852.0;-543.0;744.0;0.0;-1.0;0.0;8;35
-A077;supports;latch;u5;2740.0;-543.0;957.0;0.0;-1.0;0.0;8;35
+A076;supports;socket;u7;3852.0;-543.0;782.6;0.0;-1.0;0.0;8;35
+A077;supports;latch;u5;2752.0;-543.0;1016.0;0.0;-1.0;0.0;8;35
 A078;supports;exhaust;b7;3810.0;-454.0;537.0;0.0;-1.0;0.0;8;35
-A079;fixtures;glass;window rail;1120.0;-687.7;839.0;0.0;-1.0;0.0;5;21
-A080;fixtures;glass;window rail;1570.0;-622.5;1128.0;0.0;-1.0;0.0;5;21
-A081;fixtures;glass;window rail;2130.0;-620.9;1135.0;0.0;-1.0;0.0;5;21
-A082;fixtures;glass;window rail;2280.0;-687.2;841.0;0.0;-1.0;0.0;5;21
+A079;fixtures;glass;window rail;1120.0;-683.8;839.0;0.0;-1.0;0.0;5;21
+A080;fixtures;glass;window rail;1570.0;-612.7;1128.0;0.0;-1.0;0.0;5;21
+A081;fixtures;glass;window rail;2130.0;-611.0;1135.0;0.0;-1.0;0.0;5;21
+A082;fixtures;glass;window rail;2210.0;-696.2;789.0;0.0;-1.0;0.0;5;21
 A083;fixtures;panel_tab;fender land;233.0;-864.0;402.0;0.0;-1.0;0.0;6;24
 A084;fixtures;panel_tab;fender land;1065.0;-864.0;668.0;0.0;-1.0;0.0;6;24
 A085;fixtures;panel_tab;fender land;2268.0;-864.0;690.0;0.0;-1.0;0.0;6;24
@@ -103,13 +103,13 @@ A101;supports;seat_rail;seat crossmember;1760.0;553.0;205.0;0.0;0.0;1.0;8;28
 A102;supports;hinge_low;u2;1294.0;734.0;330.0;0.0;1.0;0.0;8;35
 A103;supports;hinge_top;u2;1294.0;734.0;636.0;0.0;1.0;0.0;8;35
 A104;supports;striker;C;2204.0;706.0;609.0;0.0;1.0;0.0;8;35
-A105;supports;socket;u7;3852.0;543.0;744.0;0.0;1.0;0.0;8;35
-A106;supports;latch;u5;2740.0;543.0;957.0;0.0;1.0;0.0;8;35
+A105;supports;socket;u7;3852.0;543.0;782.6;0.0;1.0;0.0;8;35
+A106;supports;latch;u5;2752.0;543.0;1016.0;0.0;1.0;0.0;8;35
 A107;supports;exhaust;b7;3810.0;454.0;537.0;0.0;1.0;0.0;8;35
-A108;fixtures;glass;window rail;1120.0;687.7;839.0;0.0;1.0;0.0;5;21
-A109;fixtures;glass;window rail;1570.0;622.5;1128.0;0.0;1.0;0.0;5;21
-A110;fixtures;glass;window rail;2130.0;620.9;1135.0;0.0;1.0;0.0;5;21
-A111;fixtures;glass;window rail;2280.0;687.2;841.0;0.0;1.0;0.0;5;21
+A108;fixtures;glass;window rail;1120.0;683.8;839.0;0.0;1.0;0.0;5;21
+A109;fixtures;glass;window rail;1570.0;612.7;1128.0;0.0;1.0;0.0;5;21
+A110;fixtures;glass;window rail;2130.0;611.0;1135.0;0.0;1.0;0.0;5;21
+A111;fixtures;glass;window rail;2210.0;696.2;789.0;0.0;1.0;0.0;5;21
 A112;fixtures;panel_tab;fender land;233.0;864.0;402.0;0.0;1.0;0.0;6;24
 A113;fixtures;panel_tab;fender land;1065.0;864.0;668.0;0.0;1.0;0.0;6;24
 A114;fixtures;panel_tab;fender land;2268.0;864.0;690.0;0.0;1.0;0.0;6;24

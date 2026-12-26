@@ -1,12 +1,13 @@
+const wallCheck=/*WALL*/;
 const fineText='/*MEAN*/';
 const forces=/*PRESSURE*/,hoodPaths=/*HOOD*/,maskText="/*MASK*/";
 const warmText='/*WARM*/',warmStep=/*START_STEP*/;
 let windJob=null,windRunning=false,windFrame=null,liveLines=new T.Group();
 scene.add(liveLines);
-$('flowinfo').insertAdjacentHTML('beforeend','<div id="windUI" hidden><select id="airEngine" aria-label="Режим аэротрубы"><option>32 мм · частицы в среднем поле</option><option>56 мм · эксперимент онлайн</option></select><label>Скорость, км/ч <b id="vLive">100</b><input type="range" min="40" max="160" step="10" value="100" id="inputSpeed"></label><select id="windMode" aria-label="Вид расчёта"><option>Карта скорости</option><option selected>Линии тока 3D</option><option>Давление</option><option>Направление X</option></select><div id="options3"><select id="flowSeed" aria-label="Область потока"><option>Вся машина</option><option>Радиаторы и диффузор</option><option>Дуга под капотом</option><option>Днище</option><option>Перед боковым входом</option><option>Над задним крылом</option></select><select id="density" aria-label="Густота линий"><option>Редкие линии</option><option selected>Плотные линии</option><option>Максимум линий</option></select><label><input id="tracerOn" type="checkbox" checked style="width:auto"> Частицы во времени</label><br><label><input id="clayWind" type="checkbox" checked style="width:auto"> Светлый кузов</label></div><button id="livePlay">Пауза</button> <button id="liveReset">Заново</button><div id="liveStats"></div><button id="dirView">Где поток обратный</button><details open><summary>Проверка направления</summary><div id="windBalance"></div></details><div id="rake"></div><details id="tally"><summary>Куда попали частицы</summary><div id="counts"></div><small>Пуски за 205 мм до входа с одного борта. Бирюзовые точки стартуют внутри и в счётчик не входят. Считаем первое пересечение каждой границы. Не все точки успели пройти канал. Доля точек не равна доле расхода.</small></details><details id="thermo"><summary>Баланс охлаждения</summary><label>Нагрузка на ОЖ, кВт<input id="heat" type="number" value="60" min="1" max="200"></label><label>Нагрев воздуха, °C<input id="rise" type="number" value="30" min="1" max="90"></label><label>Потери ядра K<input id="coeff" type="number" value="4" min="0" max="60"></label><div id="heatRead"></div><small>Потребность из Q = ṁ cₚ ΔT. Отдельная модель потерь берёт перепад полного давления перед входом и статики за кормой из 3D. Вентиляторы выключены. K и нагрев задаются условно. Расчёт не предсказывает температуру двигателя.</small></details><small id="liveNote">Сетка 56 мм, 276 705 ячеек. Упрощённое симметричное поле, Re снижен. Старт из сохранённого состояния. При смене скорости меняется масштаб при фиксированном Re. Линии показывают мгновенное поле.</small></div>');
+$('flowinfo').insertAdjacentHTML('beforeend','<div id="windUI" hidden><select id="airEngine" aria-label="Режим аэротрубы"><option>32 мм · частицы в среднем поле</option><option>56 мм · эксперимент онлайн</option></select><label>Скорость, км/ч <b id="vLive">100</b><input type="range" min="40" max="160" step="10" value="100" id="inputSpeed"></label><select id="windMode" aria-label="Вид расчёта"><option>Карта скорости</option><option selected>Линии тока 3D</option><option>Давление</option><option>Направление X</option></select><div id="options3"><select id="flowSeed" aria-label="Область потока"><option>Вся машина</option><option>Радиаторы и диффузор</option><option>Дуга под капотом</option><option>Днище</option><option>Перед боковым входом</option><option>Над задним крылом</option><option>Вдоль двери и задней стойки</option></select><select id="density" aria-label="Густота линий"><option>Редкие линии</option><option selected>Плотные линии</option><option>Максимум линий</option></select><label><input id="tracerOn" type="checkbox" checked style="width:auto"> Частицы во времени</label><br><label><input id="clayWind" type="checkbox" checked style="width:auto"> Светлый кузов</label></div><button id="livePlay">Пауза</button> <button id="liveReset">Заново</button><div id="liveStats"></div><button id="dirView">Где поток обратный</button><details open><summary>Проверка направления</summary><div id="windBalance"></div></details><div id="rake"></div><details id="tally"><summary>Куда попали частицы</summary><div id="counts"></div><small>Пуски за 205 мм до входа с одного борта. Бирюзовые точки стартуют внутри и в счётчик не входят. Считаем первое пересечение каждой границы. Не все точки успели пройти канал. Доля точек не равна доле расхода.</small></details><details id="thermo"><summary>Баланс охлаждения</summary><label>Нагрузка на ОЖ, кВт<input id="heat" type="number" value="60" min="1" max="200"></label><label>Нагрев воздуха, °C<input id="rise" type="number" value="30" min="1" max="90"></label><label>Потери ядра K<input id="coeff" type="number" value="4" min="0" max="60"></label><div id="heatRead"></div><small>Потребность из Q = ṁ cₚ ΔT. Отдельная модель потерь берёт перепад полного давления перед входом и статики за кормой из 3D. Вентиляторы выключены. K и нагрев задаются условно. Расчёт не предсказывает температуру двигателя.</small></details><small id="liveNote">Сетка 56 мм, 276 705 ячеек. Упрощённое симметричное поле, Re снижен. Старт из сохранённого состояния. При смене скорости меняется масштаб при фиксированном Re. Линии показывают мгновенное поле.</small></div>');
 $('dyn').insertAdjacentHTML('afterbegin',`
 <div id="pressureUI" hidden>
- <select id="roadMode" aria-label="Граница дороги"><option>Свободное скольжение</option><option selected>Движущаяся дорога</option></select>
+ <select id="roadMode" aria-label="Граница дороги"><option>Контроль · скольжение, 45 мм</option><option selected>Движущаяся дорога</option></select>
  <select id="shell" aria-label="Шаг сетки"><option value="32">Сетка 32 мм</option><option value="36">Сетка 36 мм</option><option value="45">Сетка 45 мм</option></select>
  <label for="forceSpeed">Скорость <strong id="vForce"></strong> км/ч</label>
  <input type="range" min="0" max="250" step="5" value="100" id="forceSpeed">
@@ -16,28 +17,29 @@ $('dyn').insertAdjacentHTML('afterbegin',`
  <small id="meshNote"></small>
  <details><summary>Как посчитано</summary>
  <p>Суммируем импульс на стенках и сопротивление ядер. Момент относительно переднего контакта делим на базу 2,68 м. Стрелка вниз означает дополнительную нагрузку. Второй метод учитывает только давление на гранях.</p>
- <p>Симметричная оболочка, неподвижные колёса, Re 20 000. D3Q19, модель Смагоринского. Плотность 1,225 кг/м³. Скорость меняет масштаб сил по V² при неизменном поле. Эскизная оценка без экспериментальной калибровки.</p></details>
+ <p>Дорога с диффузным отражением в системе движущейся стенки либо контрольное свободное скольжение. Симметричная оболочка, неподвижные колёса, Re 20 000. D3Q19, модель Смагоринского. Плотность 1,225 кг/м³. Скорость меняет масштаб сил по V² при неизменном поле. Эскизная оценка без экспериментальной калибровки.</p></details>
 </div>`);
 function forceResults(){
  const moving=$('roadMode').selectedIndex===1;
- $('shell').options[1].disabled=moving;
- if(moving&&$('shell').value==='36')$('shell').value='32';
+ const list=moving?forces.road7:forces.slip7;
+ for(let opt of $('shell').options)opt.disabled=!list.some(a=>a.dx===+opt.value);
+ if(!list.some(a=>a.dx===+$('shell').value))$('shell').value=list.at(-1).dx;
  const h=+$('shell').value,v=+$('forceSpeed').value,k=(v/100)**2;
- const list=moving?forces.moving:forces.gt8,r=list.find(a=>a.dx===h),base=(moving?forces.moving_flat:forces.flat5)?.find(a=>a.dx===h);
- const paired=forces.moving.find(a=>a.dx===h),staticRoad=forces.gt8.find(a=>a.dx===h);
- const signConflict=forces.moving.some(u=>u.front*forces.gt8.find(a=>a.dx===u.dx).front<0);
+ const r=list.find(a=>a.dx===h),base=forces.reference5[0],reference=forces.road7[0],other=forces.slip7[0];
+ const signConflict=[...forces.road7,...forces.slip7].some(a=>a.front*r.front<=0);
  const n=x=>Math.round(x*k).toLocaleString('ru')+' Н';
  const label=x=>Math.abs(x*k)<.5?'0 Н':(x<0?'↑ ':'↓ ')+n(Math.abs(x));
  const row=(name,x)=>'<div class="loadRow"><span>'+name+'</span><strong class="'+(x*k<0?'lift':'down')+'">'+label(x)+'</strong></div>';
  $('vForce').textContent=v;
  $('forceRes').innerHTML='<div class="sumLabel">Передняя ось · '+(v?r.front>0?'прижим':'разгрузка':'покой')+'</div><div class="forceBig '+(v*r.front<0?'lift':'down')+'">'+label(r.front)+'</div><div class="kgForce">'+(Math.abs(r.front*k)/9.80665).toFixed(1)+' кгс</div>'+row('Задняя ось',r.rear)+row('Вся машина',r.down)+'<div class="loadRow">Сопротивление <b>'+n(r.drag)+'</b></div>';
- $('deltaLift').innerHTML=(v&&signConflict?'<p class="warning">Прижим спереди не подтверждён. Знак меняется с моделью дороги.</p>':'')+
- '<b>Передняя ось · модель дороги</b>'+row('Скольжение',staticRoad.front)+(paired?row('Движение',paired.front):'<small>Для этой сетки есть только свободное скольжение.</small>')+
- '<p><b>Профили сплиттера</b></p>'+row('Трек · 75 мм',r.front)+(base?row('Плоский · 145 мм',base.front):'<small>Контрольная сетка для плоского профиля не рассчитана.</small>')+
- (base?row('Изменение нагрузки',r.front-base.front):'')+'<small>Меняются длина и просвет. Стрелки на модели относятся к трековой секции и выбранной дороге.</small>';
- $('noseDetail').innerHTML='<div class="gridTest"><b>Шаг</b><b>Перед</b><b>Зад</b>'+list.map(a=>'<span>'+a.dx+' мм</span><span>'+label(a.front)+'</span><span>'+label(a.rear)+'</span>').join('')+'</div><small>Разброс по передней оси '+n(Math.max(...list.map(a=>a.front))-Math.min(...list.map(a=>a.front)))+'. Величина не сошлась.</small>'+row('По давлению спереди',r.pressure.front)+row('По давлению сзади',r.pressure.rear)+'<small>Изменение среднего между половинами окна спереди и сзади '+n(r.window_delta[0])+' и '+n(r.window_delta[1])+'. Использовано '+r.samples+' замеров за последнюю четверть из '+r.steps+' шагов.</small>'+
- (!moving&&h===45&&forces.nofoil?row('Без крыла · зад',forces.nofoil[0].rear):'')+
- (moving&&h===45&&forces.belt?row('Пол на узлах · перед',forces.belt[0].front):'');
+ $('deltaLift').innerHTML=(v&&signConflict?'<p class="warning">Прижим спереди не подтверждён. Знак меняется в серии расчётов.</p>':'')+
+ '<details><summary>Сравнение на сетке 45 мм</summary><b>Передняя ось</b>'+row('R5 · движение',base.front)+row('А · короткий скат',forces.road6[0].front)+row('Б · длинный скат',forces.long6[0].front)+row('В · R7 в сборе',reference.front)+row('R7 · скольжение',other.front)+
+ '<small>R5 заново рассчитана с той же движущейся дорогой. Старый расчёт не выдержал тест без кузова.</small></details>'+
+ '<details><summary>Верхние опоры крыла</summary><p>Одинаковый скат и профиль, сетка 45 мм. Сравнение по задней оси.</p>'+row('Нижние опоры',forces.lower7[0].rear)+row('Верхние опоры',reference.rear)+
+ '<small>Разница меньше колебаний между половинами расчётного окна. Толщина каждой стойки в CAD 12 мм. На сетке это целая ячейка. Выигрыш не установлен.</small></details>'+
+ '<details><summary>След за кормой</summary><p>Среднее давление Cp в зоне 100–600 мм за кормой, от 250 до 800 мм над землёй, по центру ±850 мм.</p><div class="gridTest"><b>мм</b><b>Cp</b><b>Назад</b>'+forces.road7.map(t=>'<span>'+t.dx+'</span><span>'+t.wake.cp.toFixed(3)+'</span><span>'+(100*t.wake.reverse_fraction).toFixed(1)+' %</span>').join('')+'</div><small>Доля ячеек с обратным ходом в этом объёме. R5 на 45 мм давала Cp '+base.wake.cp.toFixed(3)+' и '+(100*base.wake.reverse_fraction).toFixed(1)+' % обратного хода. Оба показателя относятся к среднему полю при 100 км/ч.</small></details>';
+ $('noseDetail').innerHTML='<small>Движущаяся дорога</small><div class="gridTest"><b>Шаг</b><b>Перед</b><b>Зад</b>'+forces.road7.map(a=>'<span>'+a.dx+' мм</span><span>'+label(a.front)+'</span><span>'+label(a.rear)+'</span>').join('')+'</div><small>Разброс по передней оси '+n(Math.max(...forces.road7.map(a=>a.front))-Math.min(...forces.road7.map(a=>a.front)))+'. Величина не сошлась.</small>'+row('По давлению спереди',r.pressure.front)+row('По давлению сзади',r.pressure.rear)+row('Зона крыла · давление',r.pressure.wing)+'<small>Изменение среднего между половинами окна спереди и сзади '+n(r.window_delta[0])+' и '+n(r.window_delta[1])+'. Использовано '+r.samples+' замеров за последнюю четверть из '+r.steps+' шагов.</small>'+
+ '<small>Под носом на выбранной сетке '+r.wake.throat_cells+' яч. В пустой трубе ошибка Ux / U∞ '+(wallCheck.DIFFUSE.empty.ux_error*100).toFixed(4)+' %. Тест Куэтта '+(wallCheck.DIFFUSE.couette.max_error*100).toFixed(2)+' % от скорости стены. Тесты проверяют решатель. Данных натурных испытаний нет.</small>';
  $('meshNote').textContent='Грубые сетки чувствительны к просвету, отрыву и модели дороги. Не использовать для настройки автомобиля без натурной проверки.';
  for(let [i,value] of [r.front,r.rear].entries()){
   const arr=axleArrows[i],down=value>0;
@@ -51,8 +53,10 @@ function forceResults(){
 $('forceSpeed').oninput=$('roadMode').onchange=$('shell').onchange=forceResults;
 const windMaterial=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.77,toneMapped:false});
 const windClay=new T.MeshStandardMaterial({color:0xe4ddca,roughness:.8,side:T.DoubleSide});
-const windGlass=new T.MeshStandardMaterial({color:0x718493,roughness:.39,side:T.DoubleSide});
-const windPoints=new T.PointsMaterial({color:0xffffff,vertexColors:true,size:3.15,sizeAttenuation:false,toneMapped:false});
+const windGlass=new T.MeshStandardMaterial({color:0x61788a,roughness:.26,side:T.DoubleSide,transparent:true,opacity:.32,depthWrite:false});
+const pointSheet=document.createElement('canvas');pointSheet.width=pointSheet.height=32;
+const brush=pointSheet.getContext('2d');brush.fillStyle='#fff';brush.beginPath();brush.arc(16,16,15,0,Math.PI*2);brush.fill();
+const windPoints=new T.PointsMaterial({map:new T.CanvasTexture(pointSheet),alphaTest:.4,color:0xffffff,vertexColors:true,size:3.6,sizeAttenuation:false,toneMapped:false});
 const ductGhost=new T.MeshBasicMaterial({color:0x14829a,transparent:true,opacity:.115,side:T.DoubleSide,depthWrite:false});
 const swaps=new Map();
 function restoreWind(){for(let [o,m] of swaps)o.material=m;swaps.clear()}
@@ -64,7 +68,7 @@ function windLook(){
   if(!o.isMesh||(!o.material.color))return;
   let c=o.material.color;
   if(group!==parts.glass&&c.r<.13)return;
-  swaps.set(o,o.material);o.material=group===parts.glass?windGlass:windClay
+  swaps.set(o,o.material);o.material=group===parts.glass||o.name.startsWith("window")?windGlass:windClay
  })
 }
 const speedColors=['#223fa7','#1989d1','#00aa99','#54b63b','#e6c52a','#fa7d09','#d72824'].map(c=>new T.Color(c));
@@ -102,7 +106,7 @@ function updateWind(packet){
  }
  $('counts').innerHTML='Выпущено '+hits[0]+' · вошло '+hits[1]+'<br>Ядро '+hits[2]+' · над аркой '+hits[3]+'<br>Вышло из сопла '+hits[4]+'<br>В обход '+hits[6]+' · снято '+hits[5]+'<br>Оранжевый — перед входом, зелёный — внутри. Снятие у стенки или на границе области.';
  $('liveStats').textContent=packet.mean?'Перенос RK2 · '+(step*.000216).toFixed(3)+' с · 32 мм':'Шаг '+step+' / 3 600 · Re '+re;
- $('liveNote').textContent=packet.mean?'Поле R5 со свободным скольжением на дороге. Онлайн пересчитываются пути частиц. При смене скорости поле масштабируется.':'Эксперимент 56 мм. BGK, подвижный пол, низкий Re. Не используется для сил. Начало с шага '+warmStep+'.';
+ $('liveNote').textContent=packet.mean?'Поле R7 с движущейся дорогой. Онлайн пересчитываются пути частиц. При смене скорости поле масштабируется.':'Эксперимент 56 мм. BGK, подвижный пол, низкий Re. Не используется для сил. Начало с шага '+warmStep+'.';
  const gp=packet.stats.planes,sg=x=>(x>0?'+':'')+x.toFixed(2).replace('.',',');
  const values=[packet.flux,packet.arch,packet.outlet],spread=(Math.max(...values)-Math.min(...values))/Math.max(1e-10,...values.map(Math.abs));
  $('windBalance').innerHTML='<small>Средняя продольная скорость, м/с. Плюс направлен от носа к корме.</small>'+gp.map((p,j)=>'<div class="loadRow"><span>'+['Перед носом','За кормой','Дальний выход'][j]+'</span><b>'+sg(p.mean*packet.stats.speed/3.6)+'</b></div>').join('')+
@@ -116,9 +120,9 @@ function updateWind(packet){
   if(!packet.mean||liveLines.userData.traces!==traces||liveLines.userData.seed!==seed||!liveLines.children.length){
   clearWind();liveLines.visible=true;liveLines.userData={traces,seed};
   for(let [kind,path] of traces){
-   const showPath=[kind!==1&&kind!==6,kind===1||kind===(packet.mean?6:3),kind===2,kind===0&&path[0][2]<=285,kind===3,kind===4];
+   const showPath=[kind!==1&&kind!==6&&kind!==7,kind===1||kind===(packet.mean?6:3),kind===2,kind===0&&path[0][2]<=285,kind===3,kind===4,kind===7];
    if(!showPath[seed])continue;
-   for(let s of (seed===1||seed===4?[-1]:[-1,1])){
+   for(let s of (seed===1||seed===4||seed===6?[-1]:[-1,1])){
     let prev=null,segment=0;
     for(let [x,y,z,u,clock] of path){
      let pos=[x,s*y,z],col=kind===6?[.55,.006,.93]:windInk(u).toArray();
@@ -145,11 +149,11 @@ function updateWind(packet){
   }
   let colors=[];
   if($('tracerOn').checked)for(let [x,y,z,src,tag,back] of points){
-   const showPoint=[src!==6,src===1||src===5||src===6,src===2,src!==6&&z<=305,src===1||src===3,src===4];
+   const showPoint=[src!==6&&src!==7,src===1||src===5||src===6,src===2,src!==6&&z<=305,src===1||src===3,src===4,src===7];
    if(!showPoint[seed])continue;
-   for(let side of (seed===1||seed===4?[-1]:[-1,1])){
+   for(let side of (seed===1||seed===4||seed===6?[-1]:[-1,1])){
     markers.push(x,side*y,z);
-    colors.push(...(back?[1,.01,.004]:src===6?[.9,.005,.9]:src===5?[0,.87,.96]:src===1?(tag?[.01,.92,.16]:[1,.26,.01]):src===2?[.12,.54,1]:[.015,.095,.23]))
+    colors.push(...(back?[1,.01,.004]:src===7?[.01,.26,.88]:src===6?[.9,.005,.9]:src===5?[0,.87,.96]:src===1?(tag?[.01,.92,.16]:[1,.26,.01]):src===2?[.12,.54,1]:[.015,.095,.23]))
    }
   }
   let m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(markers,3));m.setAttribute('color',new T.Float32BufferAttribute(colors,3));liveLines.add(new T.Points(m,windPoints));
@@ -174,7 +178,7 @@ async function runWind(){
     meanData=new Int16Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
    }
    if(job!==windJob)return;
-   const speed=+$('inputSpeed').value,r=forces.gt8.at(-1),k=speed/100;
+   const speed=+$('inputSpeed').value,r=forces.road7.at(-1),k=speed/100;
    const params={mean:true,speed,stats:{speed,planes:[0,3,6].map(i=>checkFlow.planes[i])},flux:r.core*k,arch:r.arch*k,outlet:r.exit*k,dp:ductTests.at(-1).dp*.6125*(speed/3.6)**2,re:20000};
    job.postMessage({state:meanData,planes:fields,density:$('density').selectedIndex+1,params,slice:$('section').selectedIndex,run:true});return
   }

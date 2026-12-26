@@ -1,0 +1,191 @@
+[
+  {
+    "parts": [
+      "lip",
+      "foilbase-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbase-1",
+      "foilstand-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilstand-1",
+      "foilSaddle-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilSaddle-1",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilstand-1",
+      "aerofoil"
+    ],
+    "gap_mm": 7.8113,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "deckClose-1",
+      "lip"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt-1_3969.2338095649598_-16",
+      "foilstand-1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt-1_3969.2338095649598_16",
+      "foilstand-1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt-1_4029.535499323177_-16",
+      "foilstand-1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt-1_4029.535499323177_16",
+      "foilstand-1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "lip",
+      "foilbase1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbase1",
+      "foilstand1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilstand1",
+      "foilSaddle1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilSaddle1",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilstand1",
+      "aerofoil"
+    ],
+    "gap_mm": 7.8113,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "deckClose1",
+      "lip"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt1_3969.2338095649598_-16",
+      "foilstand1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_3969.2338095649598_16",
+      "foilstand1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_4029.535499323177_-16",
+      "foilstand1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_4029.535499323177_16",
+      "foilstand1"
+    ],
+    "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "lip",
+      "deckRunout"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  }
+]

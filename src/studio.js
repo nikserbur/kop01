@@ -33,7 +33,7 @@ for(let s of [-1,1]){
  for(let z of [270,410,550])trim(new T.BoxGeometry(5,16,5),metal,[2215,s*756,z]);
  for(let x of [172,875])trim(ring(23,3),metal,[x,s*448,x==172?625:751],[.9,0,0]);
 }
-let strap=trim(new T.TorusGeometry(33,8,12,48),new T.MeshStandardMaterial({color:0xf8ae11}),[-83,-415,216],[0,hpi,0]);strap.scale.y=.66;
+let strap=trim(new T.TorusGeometry(33,8,12,48),new T.MeshStandardMaterial({color:0xf8ae11}),[-108,-415,228],[0,hpi,0]);strap.scale.y=.66;
 trim(new T.BoxGeometry(96,33,12),metal,[-38,-415,248]);
 const tmesh=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#15171a';c.fillRect(0,0,w,h);c.strokeStyle='#4b4e53';c.lineWidth=2;for(let i=-128;i<=256;i+=16){c.beginPath();c.moveTo(i,0);c.lineTo(i+128,128);c.moveTo(i,0);c.lineTo(i-128,128);c.stroke()}});
 tmesh.wrapS=tmesh.wrapT=T.RepeatWrapping;
@@ -87,7 +87,7 @@ function setSkin(){
  cabinLook.visible=use;
  let el=$('stylebox');el.hidden=mode!==0&&mode!==1;
  for(let obj of parts.panels.children){
-  if(/^(returnPanel|returnBelt|front_arch|rear_arch|fillet_|ridge|cap-?1_|haunch|bonnet|door|beltline|stem|mirror|pull|cheek|windowFrame|exit|vent_|bar|sill|rear_skirt|scoop_|outer_scoop|throat|aft_return|duct)/.test(obj.name))obj.visible=!use;
+  if(/^(screenRamp|screenEnd|chin|returnPanel|returnBelt|front_arch|rear_arch|fillet_|ridge|cap-?1_|haunch|bonnet|door|beltline|stem|mirror|pull|cheek|windowFrame|exit|vent_|bar|sill|rear_skirt|scoop_|outer_scoop|throat|aft_return|duct)/.test(obj.name))obj.visible=!use;
  }
  for(let obj of parts.cooling.children)if(obj.name.startsWith('inlet_mouth'))obj.visible=!use;
  draw()

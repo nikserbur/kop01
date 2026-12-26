@@ -16,7 +16,7 @@ function outerSkin(emit){
  }
  for(let s of [-1,1]){
  for(let rear of [false,true]){
- let A=rear?2797:12,B=rear?4048:1045,X=rear?3380:700;
+ let A=rear?2795:12,B=rear?4048:1045,X=rear?3380:700;
  let w=rear?[[2797,998],[2870,997],[2920,996],[3030,995],[3380,995],[3580,989],[3730,952],[4048,886]]:[[12,826],[139,838],[454,866],[700,880],[933,872],[1045,855]];
  let h=rear?[[2797,773],[2920,789],[3120,829],[3220,859],[3375,877],[3450,874],[3560,860],[3650,841],[3790,811],[4048,790]]:[[12,588],[139,635],[346,701],[666,756],[920,755],[1111,756]];
  const bounds=[A,B];
@@ -92,8 +92,19 @@ function outerSkin(emit){
    let q=f*Math.PI,[y,z]=rounded(104+21*f,221+50*f,26+12*f,t);
    return [2800-21*Math.sin(q)+16*(1-f)+.00019*z*z,(873+y)*s,490+z]})
  patch('channel'+s,'black',144,9,(t,f)=>{let [y,z]=rounded(113+12*f,238-34*f,24,t);return [2815+43*f+.00019*z*z,s*(873-27*f+y),490+z]})
- patch('close'+s,'paint',12,12,(u,v)=>[2205+590*u,s*(784-27*u-22*Math.sin(v*Math.PI)**2*Math.sin(u*Math.PI)),210+552*v])
- patch('closeBelt'+s,'paint',10,10,(u,v)=>[2205+590*u,s*(784-27*u-137*v),762+9*Math.sin(v*1.52)])
+ // Continuous waist from the latch face to the capture plane. At the quarter
+ // light the belt runs on the glazing plane, then drops to the intake return.
+ const waist=x=>sample([[2205,783],[2340,772],[2550,738],[2660,733],[2795,755]],x);
+ const beltY=x=>sample([[2205,702],[2530,702],[2670,674],[2795,645]],x);
+ const beltZ=x=>sample([[2205,766],[2530,766],[2700,768],[2795,773]],x);
+ patch('close'+s,'paint',54,40,(u,v)=>{
+   const x=2205+590*u, pinch=Math.sin(v*Math.PI)**2*Math.sin(Math.PI*u);
+   return [x,s*(waist(x)-21*pinch+6*(1-v)),210+539*v];
+ });
+ patch('closeBelt'+s,'paint',54,14,(u,v)=>{
+   const x=2205+590*u;
+   return [x,s*(waist(x)+(beltY(x)-waist(x))*(1-Math.cos(v*Math.PI/2))),749+(beltZ(x)-749)*Math.sin(v*Math.PI/2)]
+ });
  patch('door'+s,'paint',24,28,(u,v)=>[1340+859*u, s*(792+8*Math.sin(v*Math.PI)-13*(1-v)-22*Math.sin(1.05*v*Math.PI)**2*Math.sin(u*Math.PI)),213+530*v+19*u*v])
  patch('belt'+s,'paint',24,9,(u,v)=>[1340+859*u, s*(792-85*v),743+19*u+14*Math.sin(v*1.52)])
 
@@ -113,6 +124,12 @@ function outerSkin(emit){
    let dip=Math.max(0,1-Math.pow((x-690)/670,2))*16;
    return [x,y,upper-dip+26*Math.pow(Math.abs(y/564),3)*Math.sin(Math.PI*x/950)+3*Math.cos(Math.PI*y/1128)-32*Math.cos(y*Math.PI/1128)*Math.sin((x-12)*Math.PI/938)*Math.max(0,1-Math.abs(x-228)/380)]
  });
+ patch('scuttleFairing','paint',56,60,(u,v)=>{
+   const x=638+522*u, y=2*v-1, h=sample([[638,723],[740,744],[850,776],[950,814],[1050,856],[1160,871]],x);
+   const shoulder=sample([[638,735],[750,744],[950,751],[1160,871]],x);
+   const fade=Math.pow(Math.abs(y),14);
+   return [x,y*(589+69*fade),h+(shoulder-h)*fade+2.6*(1-y*y)];
+ });
  // A swept, raised sill returning into the paired exits. No surface spans either nozzle.
  for(const s of [-1,1]){
   patch('nostril'+s,'paint',40,8,(u,v)=>{
@@ -120,10 +137,15 @@ function outerSkin(emit){
    const y=328+v*62;
    return [x,s*y,z-16*Math.max(0,1-((x-690)/670)**2)+Math.sin(Math.PI*u)*(28-31*v)+5];
   });
-  patch('flyingbuttress'+s,'paint',44,16,(u,v)=>{
-   let x=2310+1552*u,a=sample([[2310,1153],[2500,1091],[2800,967],[3130,859],[3500,827],[3862,792]],x);
-   let b=sample([[2310,1139],[2540,761],[2797,771],[2970,783],[3140,826],[3400,857],[3610,813],[3862,762]],x);
-   return [x,s*(608+v*(x<2797?95:72)+8*Math.sin(v*Math.PI)),a+(b-a)*v**1.5];
+  // The aft side of the light, from (2320,611,1135) to (2530,702,766),
+  // is the first isoparametric line of the sail. Its lower edge meets the belt.
+  patch('flyingbuttress'+s,'paint',108,34,(u,v)=>{
+   const x=2320+1552*u+210*(1-u)*v,base=2530+1342*u;
+   const topZ=1155-(1552*u-10)*365/1720-22.12*Math.max(0,1-26*u);
+   const footZ=base>=2797?sample([[2797,773],[2920,789],[3120,829],[3220,859],[3375,877],[3450,874],[3560,860],[3650,841],[3790,811],[4048,790]],base)-16*Math.max(0,1-Math.pow((base-3350)/740,2))-2:sample([[2530,766],[2700,768],[2795,773],[2920,789],[3120,815],[3375,861],[3450,858],[3560,845],[3650,829],[3790,803],[3872,790]],base);
+   const footY=sample([[2530,706-95*17/386],[2670,674],[2795,645],[3290,649],[3872,645]],base);
+   const rail=611+9*Math.min(1,u*7);
+   return [x,s*(rail+(footY-rail)*v+10*Math.sin(v*Math.PI)*Math.sin(Math.PI*u)),topZ*(1-v)+footZ*v];
   });
   // Swept outer and inner returns for the headlamp recesses.
   for(const [name,y0,y1] of [['cheek',731,824],['partition',422,471]]){
@@ -133,9 +155,17 @@ function outerSkin(emit){
     return [(name==='cheek'?-124+u*144:-76+u*98)-bend*Math.sin(u*Math.PI),s*y,z+v*10];
    });
   }
-  patch('nosePlane'+s,'paint',36,9,(u,v)=>{
-   let y=u*812,front=-209+32*u**2;
-   return [front*(1-v)+v*16,s*y,159+(1-v)*(2+u*2)+v*(107-17*u*u)+17*Math.sin(v*Math.PI)];
+  // One rounded bumper shell, including its return. No separate splitter.
+  patch('bumper'+s,'paint',60,72,(u,v)=>{
+   const y=854*u,xi=[[0,244],[-44,201],[-105,184],[-225,177],[-284,167],[-305,143],[-305,128],[-269,108],[-232,98],[-175,98],[-70,123],[0,145]];
+   const t=v*(xi.length-1),k=Math.min(xi.length-2,Math.floor(t)),f=t-k;
+   const val=j=>xi[k][j]*(1-f)+xi[k+1][j]*f;
+   const x=val(0)*(1-Math.max(0,y-650)*.24/305);
+   return [x,s*y,val(1)]
+  });
+  patch('bumperEnd'+s,'paint',30,7,(u,v)=>{
+   const x=-305*u,lo=sample([[-305,128],[-269,108],[-232,98],[-175,98],[-70,123],[0,145]],x),hi=sample([[-305,143],[-284,167],[-225,177],[-105,184],[-44,201],[0,244]],x);
+   return [x*(1-204*.24/305),854*s,lo+v*(hi-lo)];
   });
  }
 

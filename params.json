@@ -1,5 +1,5 @@
 {
-  "length": 4640,
+  "length": 4505,
   "front": 700,
   "rear": 3380,
   "track_f": 1530,
@@ -18,7 +18,7 @@
   "torso_angle": 51,
   "hinge": [
     3872,
-    785
+    827.773256
   ],
   "lift_angle": 620,
   "E_MPa": 210000,
@@ -71,7 +71,11 @@
   "front_width": 1760,
   "rear_width": 2000,
   "body_length": 4100,
-  "splitter_start": -440,
+  "splitter_start": null,
   "foil_end": 4200,
-  "track_chin_clearance": 75
+  "track_chin_clearance": 98,
+  "bumper_start": -305,
+  "roof_break_x": 2330,
+  "tail_transition_x": 4050,
+  "tail_deck_z": 790
 }

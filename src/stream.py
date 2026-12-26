@@ -2,6 +2,20 @@
 from layout import *
 from pathlib import Path
 import sys
+def slices(dx,X,Y,speed,a,b):
+ # Encode normalized velocity slices and Cp as 8-bit scalars; 255 marks the solid.
+ planes=[]
+ for offset in [0,565,819,1070,304]:
+  j=np.argmin(abs(Y-offset))
+  i0=np.argmin(abs(X+1000));i1=np.argmin(abs(X-5910));kk=round(2560/dx)
+  sel=np.s_[:kk,j,i0:i1]
+  vel=np.minimum(254,np.round(speed[sel]*254/1.6)).astype('u1')
+  press=np.round(np.clip((a[sel][:,:,3]+1.5)/3,0,1)*254).astype('u1')
+  vel[b[sel]>0]=255;press[b[sel]>0]=255
+  vectors=(np.rint(a[sel][:,:,[0,2]]*1000)).astype('i2').flatten().tolist()
+  planes.append(dict(vectors=vectors,y=float(Y[j]),x0=float(X[i0]-dx/2),step=dx,width=int(i1-i0),height=kk,velocity=vel.flatten().tolist(),pressure=press.flatten().tolist()))
+ return planes
+
 def field(dx):
  f=open(Path(sys.argv[1])/f'field{dx}.bin','rb')
  nx,ny,nz=np.fromfile(f,'i4',3)
@@ -31,19 +45,17 @@ def field(dx):
   sel=(Z[:,None]>z0)&(Z[:,None]<z1)&(Y[None,:]>y0)&(Y[None,:]<y1)&(b[:,:,idx]==0)
   v=a[:,:,idx,:][sel]
   return float((v[:,3]+(v[:,:3]**2).sum(axis=1)*int(total)).mean())
- tests['dp']=meanprobe(2700,780,972,285,666,True)-meanprobe(4180,301,738,256,431,False)
+ tests['dp']=meanprobe(2700,780,972,285,666,True)-meanprobe(4180,454,748,256,436,False)
  if dx!=32:return tests
- # Encode normalized velocity slices and Cp as 8-bit scalars; 255 marks the solid.
- planes=[]
- for offset in [0,565,819,1070]:
-  j=np.argmin(abs(Y-offset))
-  i0=np.argmin(abs(X+1000));i1=np.argmin(abs(X-5910));kk=round(2560/dx)
-  sel=np.s_[:kk,j,i0:i1]
-  vel=np.minimum(254,np.round(speed[sel]*254/1.6)).astype('u1')
-  press=np.round(np.clip((a[sel][:,:,3]+1.5)/3,0,1)*254).astype('u1')
-  vel[b[sel]>0]=255;press[b[sel]>0]=255
-  vectors=(np.rint(a[sel][:,:,[0,2]]*1000)).astype('i2').flatten().tolist()
-  planes.append(dict(vectors=vectors,y=float(Y[j]),x0=float(X[i0]-dx/2),step=dx,width=int(i1-i0),height=kk,velocity=vel.flatten().tolist(),pressure=press.flatten().tolist()))
+ planes=slices(dx,X,Y,speed,a,b)
+ comparison={}
+ for name,folder in zip(('road6','long6','cut7'),sys.argv[2:],strict=True):
+  with open(Path(folder)/'field32.bin','rb') as raw:
+   assert tuple(np.fromfile(raw,'i4',3))==(nx,ny,nz)
+   other=np.fromfile(raw,'f4',N*4).reshape(a.shape)
+   mask2=np.fromfile(raw,'u1',N).reshape(b.shape)
+   comparison[name]=slices(dx,X,Y,np.linalg.norm(other[:,:,:,:3],axis=3),other,mask2)
+ (root/'flow/comparison.json').write_text(json.dumps(comparison,separators=(',',':')))
  (root/'flow/sections.json').write_text(json.dumps(planes,separators=(',',':')))
  np.savez_compressed(root/'flow/mean32.npz',mean=a.astype('f2'),solid=b)
  def interp(x):

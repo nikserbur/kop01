@@ -23,8 +23,8 @@ const lensMap=canvasTex(384,384,(c,w,h)=>{
  c.fillStyle='#fff8e59c';c.beginPath();c.ellipse(137,90,65,21,-.37,0,7);c.fill()
 });
 for(let s of [-1,1]){
- let lens=trim(new T.CircleGeometry(81,80),new T.MeshBasicMaterial({map:lensMap,toneMapped:false}),[1,603*s,359],[Math.PI/2,-Math.PI/2,0],bodyTrim);
- trim(ring(82,5),chrome,[5,603*s,359],[0,Math.PI/2,0],bodyTrim);
+ let lens=trim(new T.CircleGeometry(81,80),new T.MeshBasicMaterial({map:lensMap,toneMapped:false}),[-29,603*s,359],[Math.PI/2,-Math.PI/2,0],bodyTrim);
+ trim(ring(82,5),chrome,[-24,603*s,359],[0,Math.PI/2,0],bodyTrim);
  
  roundedPart(bodyTrim,[2066,s*773,184],[1520,40,67],10,lacquer);
  roundedPart(bodyTrim,[1177,s*672,455],[297,8,508],3,seal);
@@ -45,7 +45,7 @@ for(let s of [-1,1]){
  }
  for(let y of [265,532])pathGeo(bodyTrim,[[976,s*(y-115),770],[989,s*y,777],[1009,s*(y+98),790]],6,seal);
  pathGeo(bodyTrim,[[977,s*586,769],[985,s*496,775],[989,s*311,778]],5,softBlack);
- roundedPart(bodyTrim,[3949,s*813,479],[160,145,111],26,lacquer);
+ roundedPart(bodyTrim,[3949,s*838,508],[160,145,111],26,lacquer);
 }
 for(let ob of cosmetics.children){
  if(ob.geometry?.type==='SphereGeometry'||(ob.geometry?.type==='BoxGeometry'&&Math.abs(ob.position.y)>500&&ob.position.x<18))ob.visible=false
@@ -62,19 +62,28 @@ renderer.toneMapping=T.NoToneMapping;renderer.domElement.style.filter='contrast(
 // Curved fiberglass brow, full-height front vent returns, black perimeter seals.
 for(let s of [-1,1]){
  // Separate wheel shoulders with inset, tapered light covers.
- const cov=new T.MeshPhysicalMaterial({color:0xbfe5f1,roughness:.18,metalness:.1,transparent:true,opacity:.16,clearcoat:1,depthWrite:false,side:T.DoubleSide});
+ const cov=new T.MeshPhysicalMaterial({color:0xbfe5f1,roughness:.18,metalness:.1,transparent:true,opacity:.085,clearcoat:1,depthWrite:false,side:T.DoubleSide});
  let lensCover=trim(new T.SphereGeometry(1,44,28),cov,[4,s*603,406],[0,0,0],bodyTrim);
- lensCover.scale.set(35,114,106);
- pathGeo(bodyTrim,[[28,s*473,568],[106,s*493,603],[262,s*518,649],[427,s*542,690],[693,s*558,717],[906,s*562,729]],2,seal);
+ lensCover.scale.set(58,127,148);
+ lensCover.position.x=-34;lensCover.rotation.y=.48;
+ const surround=trim(new T.SphereGeometry(1,44,28),softBlack,[24,s*603,406],[0,.37,0],bodyTrim);
+ surround.scale.set(9,124,133);surround.rotation.y=.04;surround.position.x=21;
+ pathGeo(bodyTrim,[[27,s*469,504],[-37,s*459,409],[-83,s*486,305],[-95,s*542,277],[-95,s*668,277],[-74,s*718,315],[-14,s*731,456],[27,s*702,524]],3.5,lacquer);
 
+ pathGeo(bodyTrim,[[28,s*473,540],[106,s*493,567],[262,s*518,621],[427,s*542,665],[693,s*558,734],[906,s*562,739]],2,seal);
+
+ pathGeo(bodyTrim,[[-79,s*447,265],[-60,s*447,309],[-14,s*448,421],[26,s*449,512]],8,lacquer);
  roundedPart(bodyTrim,[1319,s*798,460],[30,31,514],12,lacquer);
  roundedPart(bodyTrim,[1189,s*781,737],[300,221,36],12,lacquer);
- roundedPart(bodyTrim,[2853,s*875,762],[115,244,32],15,lacquer);
+ roundedPart(bodyTrim,[2853,s*875,765],[115,232,26],12,lacquer);
+ const meshPattern=tmesh.clone();meshPattern.repeat.set(2,4);meshPattern.needsUpdate=true;
+ trim(new T.PlaneGeometry(228,410),new T.MeshStandardMaterial({color:0x232e36,map:meshPattern,transparent:true,opacity:.73,alphaTest:.17,side:T.DoubleSide}),[2870,s*869,473],[Math.PI/2,-Math.PI/2,0],bodyTrim);
+ pathGeo(bodyTrim,[[2795,768*s,249],[2795,766*s,472],[2795,768*s,714]],7,seal);
  roundedPart(bodyTrim,[1129,s*604,741],[321,158,26],12,lacquer);
  for(let o of bodyTrim.children)if(Math.abs(o.position.y)===603&&o.position.x<6)o.position.z=405;
  for(let o of cosmetics.children)if(Math.abs(o.position.y)===603&&o.position.x<6)o.position.z=405;
 }
-for(let i=0;i<10;i++)roundedPart(bodyTrim,[29,0,276+i*24],[9,1547,5],2,new T.MeshStandardMaterial({color:0x151619,metalness:.28,roughness:.62}));
+for(let i=0;i<10;i++)roundedPart(bodyTrim,[29,0,276+i*24],[9,904,5],2,new T.MeshStandardMaterial({color:0x151619,metalness:.28,roughness:.62}));
 const getStyleChoice=()=>nativeLook.checked;
 function faceParts(on){
  for(let o of parts.panels.children){
@@ -88,19 +97,28 @@ for(let s of [-1,1]){
  roundedPart(bodyTrim,[56,532*s,382],[9,402,252],4,seal);
  roundedPart(bodyTrim,[55,0,287],[9,668,71],3,seal);
  roundedPart(bodyTrim,[55,0,505],[10,678,12],4,seal);
- roundedPart(bodyTrim,[4016,s*709,408],[72,324,189],33,lacquer);
- roundedPart(bodyTrim,[4037,s*615,394],[37,207,156],15,seal,[0,0,.03]);
+ roundedPart(bodyTrim,[4016,s*809,421],[72,116,172],30,lacquer);
+
  for(let y of [578,709]){
   trim(new T.CylinderGeometry(48,48,20,48),seal,[4063,s*y,614],[0,0,Math.PI/2],bodyTrim);
   let glassTail=new T.MeshPhysicalMaterial({color:0xb90908,metalness:.18,roughness:.24,clearcoat:1,emissive:0x490202});
   trim(new T.CylinderGeometry(43,43,23,48),glassTail,[4073,s*y,614],[0,0,Math.PI/2],bodyTrim);
   for(let r of [14,22,32,40])trim(ring(r,1.5),glassTail,[4085,s*y,614],[0,hpi,0],bodyTrim)
  }
+ pathGeo(bodyTrim,[[953,s*709,744],[1585,s*618,1128],[1700,s*610,1164],[2230,s*612,1164],[2322,s*613,1142],[2528,s*704,758]],14,lacquer);
  pathGeo(bodyTrim,[[950,s*706,744],[1595,s*611,1135],[1690,s*611,1174],[2245,s*611,1174],[2330,s*611,1155]],4.5,seal);
  pathGeo(bodyTrim,[[1329,788*s,210],[1341,787*s,207],[2201,788*s,208],[2210,790*s,218]],3,seal);
 }
-roundedPart(bodyTrim,[4039,0,393],[53,586,197],24,seal);
+
 roundedPart(bodyTrim,[4064,0,615],[17,76,58],7,new T.MeshStandardMaterial({color:0xff2e0d,emissive:0x8e0804}));
 for(let o of parts.glass.children)if(o.name==='windshield'||o.name.startsWith('sideglass')){o.material.color.setHex(0x687078);o.material.opacity=.215}
 for(let o of parts.lid.children)if(o.name.startsWith('louvre'))o.material=softBlack;
 for(let o of parts.lid.children)if(o.name.startsWith('ventedCover'))o.material=softBlack;
+
+// Flush header band and returning corner of the wraparound screen.
+pathGeo(bodyTrim,[[1590,-612,1138],[1610,0,1148],[1590,612,1138]],13,lacquer);
+pathGeo(bodyTrim,[[2320,-610,1149],[2320,0,1151],[2320,610,1149]],11,lacquer);
+for(let s of [-1,1]){
+ pathGeo(bodyTrim,[[975,s*692,757],[1250,s*649,915],[1595,s*607,1126]],6,seal);
+ pathGeo(bodyTrim,[[2330,s*617,1158],[2680,s*619,1022],[3130,s*617,855],[3874,s*620,790]],10,lacquer);
+}

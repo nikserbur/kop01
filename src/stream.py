@@ -21,14 +21,18 @@ def field(dx):
   idx=np.argmin(abs(X-x))
   sel=(Z[:,None]>z0)&(Z[:,None]<z1)&(Y[None,:]>y0)&(Y[None,:]<y1)&(b[:,:,idx]==0)
   return float(2*(dx/1000)**2*a[:,:,idx,0][sel].sum())
- tests.update(core=flux(2925,676,974,270,676),arch=flux(3380,710,938,641,738),exit=flux(4040,300,510,252,365))
+ stations=np.asarray(json.loads((root/'src/duct.json').read_text()))
+ def port(x):
+  centre=X[np.argmin(abs(X-x))]
+  return flux(centre,*(np.interp(centre,stations[:,0],col) for col in stations.T[1:]))
+ tests.update(core=port(2925),arch=port(3380),exit=port(4040))
  def meanprobe(x,y0,y1,z0,z1,total):
   idx=np.argmin(abs(X-x))
   sel=(Z[:,None]>z0)&(Z[:,None]<z1)&(Y[None,:]>y0)&(Y[None,:]<y1)&(b[:,:,idx]==0)
   v=a[:,:,idx,:][sel]
   return float((v[:,3]+(v[:,:3]**2).sum(axis=1)*int(total)).mean())
- tests['dp']=meanprobe(2700,780,972,285,666,True)-meanprobe(4180,300,510,252,365,False)
- if dx==45:return tests
+ tests['dp']=meanprobe(2700,780,972,285,666,True)-meanprobe(4180,301,738,256,431,False)
+ if dx!=32:return tests
  # Encode normalized velocity slices and Cp as 8-bit scalars; 255 marks the solid.
  planes=[]
  for offset in [0,565,819,1070]:
@@ -99,6 +103,6 @@ def field(dx):
  (root/'flow/lines.json').write_text(json.dumps(lines,separators=(',',':')))
  return tests
 if __name__=='__main__':
- results=[field(d) for d in [45,32] if (Path(sys.argv[1])/f"field{d}.bin").exists()]
+ results=[field(d) for d in [45,36,32] if (Path(sys.argv[1])/f"field{d}.bin").exists()]
  print(results)
  (out/'aero.json').write_text(json.dumps(results,indent=2))

@@ -43,4 +43,4 @@ def integrate(folder,h):
 if __name__=='__main__':
  result=[[integrate(folder,h) for h in (45,32)] for folder in sys.argv[1:]]
  print(result)
- (out/'pressure.json').write_text(json.dumps(result,indent=2))
+ (out/'pressure_diagnostic.json').write_text(json.dumps(result,indent=2))

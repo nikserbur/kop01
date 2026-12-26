@@ -6,6 +6,7 @@ function paintFlow(packet=null){
  let live=$('scalar').value==='live',paths3=live&&$('windMode').selectedIndex===1;
  $('windUI').hidden=!live;
  $('flowinfo').querySelector('small').hidden=live;
+ for(const o of parts.floor.children)o.visible=true;
  restoreWind();$('options3').hidden=!paths3;
  if(!live)haltWind();else if(!windJob)runWind();
  cancelAnimationFrame(airTimer);if(!packet)perspective();
@@ -20,8 +21,8 @@ function paintFlow(packet=null){
  const keyMap=$('flowinfo').querySelector('i');keyMap.style.cssText='display:block;width:100%;margin:3px 0 7px;background:linear-gradient(to right,'+stops.join(',')+');height:8px';keyMap.hidden=!plane;
  $('colorscale').textContent=signed?'−0,30   ·   0   ·   +1,30    Ux / U∞':plane?(key==='pressure'?'−1,5   ·   давление Cp   ·   +1,5':'0     ·     скорость V / U∞     ·     1,6'):core?'Синие линии от входа в канал':'Синий — медленнее, красный — быстрее';
  $('airread').textContent=plane?'Наведите на карту для замера':'';
- $('airhint').textContent=({live:'Живой расчёт R4.3 · D3Q19. Скорость задаёт условный режим.',hood:'Расчётные траектории из передней решётки. Линия может отклониться от входа или остановиться у стенки.',velocity:'Нос слева. Стрелки показывают местное направление в плоскости. Тёмный контур обозначает машину. При V / U∞ = 1 скорость равна набегающей.',pressure:'Приведённое давление относительно потока вдали от автомобиля. Синий ниже фонового, красный выше.',arch:'Срез через шину и проём за ней, Y 816 мм. Стрелки показывают проекцию скорости на срез. Выход поперёк экрана здесь не виден.',inlet:'Воздух входит слева. Жёлтая штриховка отмечает условное ядро. После ядра канал проходит над аркой к диффузору. Мелкие стрелки не означают, что охлаждения хватит.',core:'Каждая линия обрывается при очень малой скорости, у границы или по лимиту шагов. Попадание воздуха в ядро не гарантировано.',paths:'Показаны только три ряда стартовых точек и их отражение. Точки движутся вдоль линий среднего поля. Время условное.'})[what];
- if(live)Array.from($('section').options).forEach((op,j)=>op.textContent=['Центр','У крыши','Колёса и каналы','За бортом'][j]+' · Y '+[28,588,812,1092][j]+' мм');
+ $('airhint').textContent=({live:'R5 · ось X направлена к корме.',hood:'Расчётные траектории из передней решётки. Линия может отклониться от входа или остановиться у стенки.',velocity:'Нос слева. Стрелки показывают местное направление в плоскости. Тёмный контур обозначает машину. При V / U∞ = 1 скорость равна набегающей.',pressure:'Приведённое давление относительно потока вдали от автомобиля. Синий ниже фонового, красный выше.',arch:'Срез через шину и проём за ней, Y 816 мм. Стрелки показывают проекцию скорости на срез. Выход поперёк экрана здесь не виден.',inlet:'Воздух входит слева. Жёлтая штриховка отмечает условное ядро. После ядра канал проходит над аркой к диффузору. Мелкие стрелки не означают, что охлаждения хватит.',core:'Каждая линия обрывается при очень малой скорости, у границы или по лимиту шагов. Попадание воздуха в ядро не гарантировано.',paths:'Показаны только три ряда стартовых точек и их отражение. Точки движутся вдоль линий среднего поля. Время условное.'})[what];
+ if(live&&$('airEngine').selectedIndex)Array.from($('section').options).forEach((op,j)=>op.textContent=['Центр','У крыши','Колёса и каналы','За бортом'][j]+' · Y '+[28,588,812,1092][j]+' мм');
  else Array.from($('section').options).forEach((op,j)=>op.textContent=['Центр','У крыши','Колёса и каналы','За бортом'][j]+' · Y '+fields[j].y+' мм');
  if(signed){
   const p=checkFlow.planes[3];
@@ -42,7 +43,11 @@ function paintFlow(packet=null){
    for(let g of Object.keys(parts))parts[g].visible=seed===1?g==='cooling'||g==='floor':g==='extractor'||g==='battery';
    for(let o of parts.cooling.children)o.visible=!o.name.startsWith('inlet_mouth');
    for(let o of parts.extractor.children)o.visible=!o.name.startsWith('cheek');
-   if(seed===1){pose(820,-2610,1010,[3350,-715,434]);$('tally').open=true}
+   if(seed===1){
+    for(const o of parts.floor.children)o.visible=/^(diffuser|fin)/.test(o.name);
+    for(const o of parts.cooling.children){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox.min.y>=0)o.visible=false}
+    pose(-520,-3200,770,[3400,-600,510]);$('tally').open=true
+   }
    else pose(-840,-1900,880,[390,0,461]);
   }else if(seed===4){pose(-1720,-1700,510,[2810,-825,479]);$('tally').open=true}
   else if(seed===5)pose(1350,-3800,705,[3860,0,878]);
@@ -50,7 +55,7 @@ function paintFlow(packet=null){
   else pose(-3990,-6260,3630,[2140,0,600]);
   windLook();keyMap.hidden=false;keyMap.style.background='linear-gradient(to right,'+speedColors.map(v=>'#'+v.getHexString()).join(',')+')';
   $('colorscale').textContent='0,25    ·    V / U∞    ·    1,45';
-  $('airhint').textContent=['Стрелки идут по скорости воздуха. Линии окрашены по скорости. Красные точки движутся к носу.','Срез левого канала. Старт в ядре, над аркой и у сопла. Разрывы показывают торможение или упор в стенку.','Старт за решёткой. Боковины скрыты для обзора поворота струи.','Старт у дороги. Вид снизу на выход диффузора.','Точки запускаются перед раструбом. Счётчик показывает реально пересечённые сечения.','Линии у крыла и след за ним. Угол и толщина профиля переданы приближённо.'][seed];
+  $('airhint').textContent=($('airEngine').selectedIndex?'BGK · 56 мм. ':'Скольжение · 32 мм. ')+['Стрелки показывают направление, цвет линий — скорость. Красные точки движутся к носу.','Левый канал. Линии из ядра, над аркой и у сопла. Фиолетовый путь проходит все три сечения.','Старт за решёткой. Боковины скрыты для обзора поворота струи.','Старт у дороги. Вид снизу на выход диффузора.','Точки запускаются перед раструбом. Счётчик показывает реально пересечённые сечения.','Линии у крыла и след за ним. Угол и толщина профиля переданы приближённо.'][seed];
  }
  if(stream.visible){faceParts(nativeLook.checked);pose(540,-9080,1860,[1860,0,735]);airTimer=requestAnimationFrame(advance)}
  if(plane){

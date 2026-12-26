@@ -46,7 +46,7 @@ function windTunnel(){
      tmp[q]=x;rho+=x;u+=dx[q]*x;v+=dy[q]*x;w+=dz[q]*x
     }
     u/=rho;v/=rho;w/=rho;
-    if(mask[l]===2){let t=1/(1+56/46*Math.sqrt(u*u+v*v+w*w)/om);u*=t;v*=t;w*=t}
+    if(mask[l]===2){let t=1/(1+2*Math.sqrt(u*u+v*v+w*w)/om);u*=t;v*=t;w*=t}
     let a=1-1.5*(u*u+v*v+w*w);
     for(let q=0;q<19;q++){
      let c=u*dx[q]+v*dy[q]+w*dz[q];
@@ -118,7 +118,7 @@ function windTunnel(){
    }
    return sum/Math.max(1,n)
   }
-  let dp=.6125*(speed/3.6)**2*(probe(82,14,16,5,11,true)-probe(108,5,8,4,6,false));
+  let dp=.6125*(speed/3.6)**2*(probe(82,14,16,5,11,true)-probe(108,5,12,5,7,false));
   // Trilinear interpolation guarded by solid-voxel and port tests. Midpoint integration.
   let cache=new Map();
   function get(a){if(cache.has(a))return cache.get(a);let v=sample(a);cache.set(a,v);return v}
@@ -195,8 +195,8 @@ function windTunnel(){
   for(let y of ys)for(let z=1.65;z<26;z+=(density===1?3:density===2?2.45:1.75))trace(17,y,z,0);
   for(let y of [13.8,14.7,15.6,16.5,17.4,18.3,19.2])for(let z of [5.4,7,8.6,10.2,11.8])trace(78,y,z,3);
   for(let y of [13,14.5,16])for(let z of [6,8.5,10.5])trace(86.5,y,z,1);
-  for(let y of [13.5,15.5])for(let z of [11.65,12.65])trace(94.5,y,z,1);
-  for(let y of [5.8,7.2,8.4])for(let z of [4.9,5.75])trace(105.5,y,z,1);
+  for(let y of [13.5,15.5])for(let z of [11.65,12.65,13.65,14.55])trace(94.5,y,z,1);
+  for(let y of [6,8,10,12])for(let z of [5.2,6.1,7])trace(105.5,y,z,1);
   for(let y of [.5,2.6,4.7])for(let z of [6.3,7.5,8.5])trace(34.85,y,z,2);
   for(let y of [1,4.2,7.5,11,13,15.6])for(let z=16.5;z<=23;z+=.7)trace(93.7,y,z,4);
   const stats={planes:[6,116,158].map(planeStats),speed,warm,raw:[volume(86),volume(94),volume(105)]};

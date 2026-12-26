@@ -1,5 +1,5 @@
 {
-  "length": 4335,
+  "length": 4640,
   "front": 700,
   "rear": 3380,
   "track_f": 1530,
@@ -71,5 +71,7 @@
   "front_width": 1760,
   "rear_width": 2000,
   "body_length": 4100,
-  "splitter_start": -235
+  "splitter_start": -440,
+  "foil_end": 4200,
+  "track_chin_clearance": 75
 }

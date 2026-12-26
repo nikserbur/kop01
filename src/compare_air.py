@@ -11,4 +11,4 @@ if __name__=='__main__':
    r['variant']=version
    print(version,r['dx'],{k:round(float(r[k]*.6125*(100/3.6)**2),2) for k in ['front','rear','down','wing']})
   pairs.append(pair)
- (out/'pressure.json').write_text(json.dumps(pairs,indent=2))
+ (out/'pressure_diagnostic.json').write_text(json.dumps(pairs,indent=2))

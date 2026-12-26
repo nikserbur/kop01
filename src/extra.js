@@ -32,10 +32,10 @@ function weights(){
  $('last').textContent=bx>578?'АКБ сзади только для сравнения.':'Модель без прижима, высота ЦМ 460 мм принята условно.';draw()
 }
 const all='panels extractor wheelair hvac glazing frame rear links wheels drive lid cabin floor glass battery fixtures pipes clips cooling lighting tank supports';
-views[0][2]='База 2 680 · крыша 1 175 · клиренс 145 мм';
+views[0][2]='Силуэт GT40 · база 2 680 · днище 145 · сплиттер 75 мм';
 views[3][2]='Два места · наклон от вертикали 51° · шаблон шлема Ø300';
 views[0][1]=views[1][1]=all;views[2][1]+=' fixtures';views[4][1]+=' rear links battery cooling tank supports lighting';views[5][1]='frame rear';
-views.push(['Корма','rear','Единая рама · задние раскосы'],['Подвеска','links wheels frame rear','Шины 205 и 255 мм · колея 1 530 и 1 710 мм'],['Развесовка','frame rear wheels drive battery cabin','Центр масс и аккумулятор'],['Поток',all,'Обтекание · R4.3'],['Магистрали','frame rear pipes clips battery drive','Трассы и опоры'],['Крепёж','frame rear fixtures clips supports lighting','Крепёж по группам']);
+views.push(['Корма','rear','Единая рама · задние раскосы'],['Подвеска','links wheels frame rear','Шины 205 и 255 мм · колея 1 530 и 1 710 мм'],['Развесовка','frame rear wheels drive battery cabin','Центр масс и аккумулятор'],['Поток',all,'Обтекание · R5'],['Магистрали','frame rear pipes clips battery drive','Трассы и опоры'],['Крепёж','frame rear fixtures clips supports lighting','Крепёж по группам']);
 views.push(['Охлаждение','cooling pipes','Два радиатора в боковых каналах'],['Оптика','lighting','Опоры фар и задних фонарей'],['Бак','tank','Контейнер · 20 л · проверка размещения'],['Стенд','', 'Подвеска · 7 степеней свободы'],['Кручение','', 'Рама · МКЭ · линейный отклик']);
 function extra(i){if(i!==24&&ductView.visible)channelScreen(i);if(i!==9){haltWind();ctl.enableRotate=true;for(let g of ['cooling','extractor'])for(let o of parts[g].children)o.visible=true}
  studioView(i);setupLab(i);setSkin();

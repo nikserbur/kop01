@@ -39,13 +39,13 @@ lo,hi,bot,top=[np.interp(X,duct[:,0],duct[:,j]) for j in range(1,5)]
 inside=(X>=2795)&(X<=4100)&(Y>=lo)&(Y<=hi)&(Z>=bot)&(Z<=top)
 assert not np.any(inside&solid)
 air=load('aero');force=load('pressure')
-for g in force:
+for g in force.values():
  for r in g:
-  assert abs(r['front']+r['rear']-r['down'])<1e-7 and abs(sum(r['split'].values())-r['front'])<1e-7
+  assert abs(r['front']+r['rear']-r['down'])<1e-7 and abs(sum(r['split'].values())-r['pressure']['front'])<1e-7
 q=.6125*(100/3.6)**2
 d=dict(planes=stats,duct=[check_duct(inside,32,3400),check_duct(m>1,56,1904)],
         axial_difference_pct=100*(stats[-1]['mean']/stats[0]['mean']-1),
-        core_ratio=air[1]['core']/air[0]['core'],front_diff_N=abs(force[5][1]['front']-force[5][0]['front'])*q)
+        core_ratio=air[-1]['core']/air[0]['core'],front_diff_N=float(np.ptp([r['front'] for r in force['gt8']])))
 assert all(row['connected'] for row in d['duct']), 'Broken voxel duct'
 (out/'flow_checks.json').write_text(json.dumps(d,indent=2))
 print(d['duct'],stats[3],d['axial_difference_pct'])

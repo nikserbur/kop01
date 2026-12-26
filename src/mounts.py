@@ -36,8 +36,8 @@ for s in [-1,1]:
  for x in [1170,1590,2050,2610,2830]:
   fix('floor','undershield',(x,s*530,145),(0,0,-1),6,17,5)
  for x in (1330,1734,2184,2710):fix('floor','sideLip'+str(s),(x,747*s,152),(0,0,1),6,9,7)
- for x in [-114,-38]:fix('floor','splitter',(x,840*s,164),(0,0,1),6,9,19)
- for x in [35,222]:fix('floor','splitter',(x,659*s,160),(0,0,1),8,20,15)
+ for x in [-114,-38]:fix('floor','splitter',(x,828*s,169),(0,0,1),6,9,19)
+ for x in [35,222]:fix('floor','apron',(x,659*s,160),(0,0,1),8,20,15)
  for z in [302,622]:
   add('fixtures','hinge_'+str(s)+'_'+str(z),assemble([rect(1318,746*s,z,57,22,65),cyl((1294,760*s,z-5),(1294,760*s,z+70),8)]),steel)
   for zz in [z+10,z+50]:fix('panels','door'+str(s),(1332,s*778,zz),(0,s,0),8,19,16)

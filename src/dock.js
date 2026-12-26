@@ -6,7 +6,12 @@ document.querySelector('section p').hidden=true;
 for(let el of [document.querySelector('aside'),$('rig'),$('fem')])dyn.appendChild(el);
 dyn.insertAdjacentHTML('beforeend','<div id="rackUI" hidden><label>ХОД РЕЙКИ<input type="range" min="-42" max="42" value="0" id="rack"></label><div id="rackstatus"></div><small>Поворот при статической высоте. Ограничители требуют проверки.</small></div><div id="gasUI" hidden><select id="gas"><option value="">Три контура</option><option value="FuelFeed">Подача</option><option value="FuelReturn">Обратка</option><option value="FuelVent">Вентиляция</option></select><div id="gasstatus"></div><label><input id="ghost" type="checkbox" checked> Прозрачный кожух</label></div>');
 let ortho=new T.OrthographicCamera(-1,1,1,-1,1,60000),orthoOn=false,unitWidth=4620;ortho.up.set(0,0,1);
+let pendingDraw=false;
 function redraw(){
+ if(pendingDraw)return;
+ pendingDraw=true;requestAnimationFrame(()=>{pendingDraw=false;renderFrame()});
+}
+function renderFrame(){
  let targetCam=cam;
  if(orthoOn){
   let aspect=cam.aspect,span=unitWidth*cam.position.distanceTo(ctl.target)/9000;
@@ -14,7 +19,7 @@ function redraw(){
   ortho.position.copy(cam.position);ortho.quaternion.copy(cam.quaternion);ortho.updateProjectionMatrix();targetCam=ortho;
   $('ruler').style.width=(500*$('plot').clientWidth/span)+'px'
  }
- renderer.render(scene,targetCam)
+ renderer.render(scene,targetCam);profileScale(targetCam)
 }
 function resizeView(){
  let w=$('plot').clientWidth,h=$('plot').clientHeight;cam.aspect=w/h;
@@ -22,15 +27,15 @@ function resizeView(){
 }
 const makeBtn=(parent,name,act)=>{let b=document.createElement('button');b.textContent=name;b.onclick=act;parent.appendChild(b);return b};
 function cameraPlane(k){
- orthoOn=true;unitWidth=Math.max(k==1?2360:4680,(k==2?2310:1660)*cam.aspect);
- ctl.target.set(2050,0,630);cam.position.copy(ctl.target).add(new T.Vector3(...[[0,-9000,0],[-9000,0,0],[0,-.00001,9000]][k]));ctl.update();$('ruler').hidden=false;draw()
+ orthoOn=true;unitWidth=Math.max(k==1?2450:5510,(k==2?2310:k==1?1760:3010)*cam.aspect);
+ ctl.target.set(1890,0,555);cam.position.copy(ctl.target).add(new T.Vector3(...[[0,-9000,0],[-9000,0,0],[0,-.00001,9000]][k]));ctl.update();$('ruler').hidden=false;cabinet();draw()
 }
 function perspective(){
  orthoOn=false;$('ruler').hidden=true;cam.fov=32;cam.updateProjectionMatrix()
 }
 function portrait(back=false){
- perspective();cam.fov=2*Math.atan(Math.max(1540/(7410*cam.aspect),834/7410))*180/Math.PI;cam.updateProjectionMatrix();
- ctl.target.set(back?2270:1810,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1590:1100));ctl.update();draw()
+ perspective();cabinet();cam.fov=2*Math.atan(Math.max(1730/(7410*cam.aspect),903/7410))*180/Math.PI;cam.updateProjectionMatrix();
+ ctl.target.set(back?2220:1785,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1590:1490));ctl.update();draw()
 }
 $('top').onclick=()=>cameraPlane(2);$('side').onclick=()=>cameraPlane(0);$('reset').onclick=()=>{perspective();mode===0?portrait():mode===9?paintFlow():mode===23?axleView():mode===24?ductCamera():reset()};
 makeBtn(btns,'Спереди',()=>cameraPlane(1));makeBtn(btns,'Сзади',()=>portrait(true));
@@ -141,7 +146,7 @@ const floorMat=new T.MeshStandardMaterial({roughness:.96,color:0xbbbbbb});
 let ground=trim(new T.PlaneGeometry(110000,110000),floorMat,[2050,0,-3],[0,0,0],scene);ground.visible=false;
 let outdoors=null;
 function cabinet(){
- let world=$('env').value==='yard'&&[0,1].includes(mode)&&parts.panels.visible;
+ let world=!orthoOn&&$('env').value==='yard'&&[0,1].includes(mode)&&parts.panels.visible;
  grid.visible=$('env').value==='grid'||(!world&&[5,6,7,15,16,17].includes(mode));
  wallSet.visible=world;ground.visible=world;scene.background=world?outdoors:null;scene.backgroundBlurriness=.065;scene.backgroundIntensity=.46;
  scene.environment=outdoors||studio;scene.environmentIntensity=outdoors?.32:.29;
@@ -204,3 +209,30 @@ function display(i){
 }
 window.onresize=resizeView;
 resizeView();
+// Orthographic dimensions projected from the model's actual world axes.
+const profile=document.createElementNS('http://www.w3.org/2000/svg','svg');
+profile.id='profileScale';$('plot').appendChild(profile);
+function profileScale(camera){
+ const W=$('plot').clientWidth,H=$('plot').clientHeight;
+ const forward=camera.getWorldDirection(new T.Vector3());
+ const active=orthoOn&&mode===0&&forward.y>.99999&&W>=595&&H>400;
+ profile.style.display=active?'block':'none';if(!active)return;
+ const at=(x,z)=>{let pt=new T.Vector3(x,0,z).project(camera);return [(pt.x+1)*W/2,(1-pt.y)*H/2]};
+ const line=(x,y,X,Y,css='')=>'<path class="'+css+'" d="M'+x+' '+y+' L'+X+' '+Y+'"/>';
+ const textAt=(x,y,t,css='')=>'<text class="'+css+'" x="'+x+'" y="'+y+'">'+t+'</text>';
+ let result='';
+ function dim(a,b,z,c,label,large=false){
+  const [x,y]=at(a,z),X=at(b,z)[0];
+  result+=line(x,y,X,y);
+  for(const x0 of [x,X])result+=line(x0,y-4,x0,y+4)+line(x0,y,x0,at(0,c)[1],'ext');
+  result+=textAt((x+X)/2,y-8,label,large?'overall':'')
+ }
+ dim(-440,950,1500,790,'Нос до стекла · 1 390');
+ dim(950,2330,1500,1180,'Кабина · 1 380');
+ dim(2330,4200,1500,1177,'Корма · 1 870');
+ dim(700,3380,-276,0,'База · 2 680');
+ dim(-440,4200,-539,-35,'Длина с крылом · 4 640 мм',true);
+ const [x,y]=at(4430,0),Y=at(4430,1175)[1];
+ result+=line(x,y,x,Y)+line(x-4,y,x+4,y)+line(x-4,Y,x+4,Y)+textAt(x,Y-8,'1 175');
+ profile.innerHTML=result
+}

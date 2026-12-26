@@ -89,10 +89,14 @@ for s in [-1,1]:
  for j,(aa,bb) in enumerate(zip(stations,stations[1:])):
   def loft(gap):return Solid.makeLoft([shell_section(t,gap) for t in (aa,bb)],True)
   shell=loft(2.5).cut(loft(0))
+  # Local clearance pocket around the diagonal. Keep 2.5 mm of wall.
+  if 11<=j<=13:
+   a,b=[nodes[('L' if s<0 else 'R')+k] for k in ('b6','b7')]
+   shell=loft(2.5).cut(cyl(a,b,25)).cut(loft(0).cut(cyl(a,b,27.5)))
   if j==1:
    for z in (443,598):shell=shell.cut(cyl((2925,s*650,z),(2925,s*715,z),18))
   part(g,'outlet'+str((s,j)),shell,rim)
- for x,y in [(3080,961),(3380,938),(3610,922)]:
+ for x,y in [(3080,964),(3380,958),(3610,924)]:
   part(g,'duct_tab'+str((s,x)),rect(x,s*(y+6),695,30,18,4),steel)
   stud(g,'duct_side',(x,s*(y+8),702),(0,0,1),6,17,'arch support')
  part(g,'inlet_mouth'+k,rect(2800,874*s,248,14,249,450).cut(rect(2800,874*s,267,32,229,412)),red)

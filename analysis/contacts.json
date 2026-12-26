@@ -243,5 +243,25 @@
     "glass",
     "frame",
     []
+  ],
+  [
+    "cooling",
+    "links",
+    []
+  ],
+  [
+    "floor",
+    "wheels",
+    []
+  ],
+  [
+    "floor",
+    "links",
+    []
+  ],
+  [
+    "floor",
+    "frame",
+    []
   ]
 ]

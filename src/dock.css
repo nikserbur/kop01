@@ -36,3 +36,12 @@ section{position:static;max-width:none;line-height:1.45}section p,aside p{displa
 #channelUI summary,#pressureUI summary{font-weight:bold;font-size:13px;cursor:pointer;margin:8px 0}
 #ductAudit .loadRow,#noseDetail .loadRow{font-size:12px}#channelUI .tools button{padding:9px 5px}
 @media(max-width:640px){.quick{padding:3px;grid-template-columns:1fr .8fr 1.5fr}.quick button:last-child{grid-column:auto!important}.quick button{padding:6px 1px}}
+
+.gridTest{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:6px;padding:10px 8px;background:#e6eeef;border-radius:6px;font-variant-numeric:tabular-nums;margin:4px 0}
+.gridTest>*:nth-child(3n),.gridTest>*:nth-child(3n+2){text-align:right}
+#pressureUI .warning,#channelUI .warning{background:#ffeadb;color:#933715;font-weight:600;line-height:1.4;padding:9px;border-radius:6px;margin:6px 0 12px}
+#profileScale{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;font-size:12px;letter-spacing:.03em}
+#profileScale path{stroke:#3d7381;stroke-width:1;fill:none}
+#profileScale text{font-weight:550;paint-order:stroke;stroke:#f9fbfc;stroke-width:4;stroke-linejoin:round;fill:#144557;text-anchor:middle}
+#profileScale .ext{opacity:.42;stroke-dasharray:3 3}
+#profileScale .overall{font-weight:700;font-size:14px}

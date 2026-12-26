@@ -2,19 +2,19 @@
 const ductStations=/*DUCT*/,ductTests=/*PORTS*/,ductView=new T.Group();
 scene.add(ductView);ductView.visible=false;
 const channelButton=makeBtn($('dock').querySelector('.quick'),'Радиаторы → диффузор',()=>{tabTo(2);jump(24)});
-channelButton.style.gridColumn='1/-1';
+channelButton.id='quickDuct';channelButton.style.gridColumn='1/-1';
 tlinks.push('Каналы охлаждения');codes.push('duct');views.push(['Через радиаторы','cooling floor','Путь через левый радиатор']);
 menuSets[2].push(24);
 $('dyn').insertAdjacentHTML('beforeend',`<div id="channelUI" hidden>
-<select id="ductSource" aria-label="Расход в канале"><option>Оценка потерь · 1D</option><option>Среднее ядра · 32 мм</option></select>
+<select id="ductSource" aria-label="Расход в канале"><option>Оценка потерь · 1D</option><option selected>3D · средний расход 32 мм</option></select>
 <label>Скорость <b id="ductV"></b> км/ч<input id="ductSpeed" type="range" min="0" max="200" step="5" value="100"></label>
-<div id="fanPanel"><label>Добавка вентилятора <b id="ductP"></b> Па<input id="fanPa" type="range" min="0" max="300" step="5" value="0"></label></div>
+<div id="fanPanel"><label>Напор при нулевом расходе <b id="ductP"></b> Па<input id="fanPa" type="range" min="0" max="550" step="5" value="0"></label><label>Свободный расход на один борт, м³/с<input type="number" id="fanFree" value="0.85" min="0.05" max="3" step="0.05"></label></div>
 <div id="ductReport"></div>
 <div class="tools"><button id="ductPause">Пауза</button><button id="ductRotate">Оба канала</button></div>
-<label>Масштаб времени<select id="ductTime"><option selected value="0.1">× 0,1 · замедлить</option><option value="1">× 1 · расчётное время</option><option value="10">× 10</option><option value="100">× 100</option></select></label>
+<label>Масштаб времени<select id="ductTime"><option value="0.1">× 0,1 · замедлить</option><option selected value="1">× 1 · расчётное время</option><option value="10">× 10</option><option value="100">× 100</option></select></label>
 <small>Схема переноса. Точки идут по расчётным средним скоростям сечений. Их путь ограничен стенками канала. Бирюзовый обозначает подвод, оранжевый — участок после ядра. Цвет не измеряет температуру.</small>
 <details open><summary>Проверка по трём сечениям</summary><div id="ductAudit"></div></details>
-<details><summary>Модель и ограничения</summary><p>Для каждого канала Q = √(2Δp / ρΣ(K/A²)). Вход 0,45, ядро 4, повороты 2,4, выход 1. Потери условные. Напор вентилятора задан как сценарий, без характеристики конкретной детали.</p><p>Полное давление до воздухозаборника и статика в следе взяты из среднего поля LBM и масштабируются по V². Время определяется объёмом канала и расходом. Это перенос по сечениям, без расчёта вихрей. Сопла заканчиваются над рампой, влияние на прижим не установлено.</p></details>
+<details><summary>Модель и ограничения</summary><p>Для борта потери равны ½ρQ² Σ(K/A²). Вход 0,45, ядро 4, повороты 2,4, выход 1. В поворотах берётся наименьшее сечение поперёк оси. Трение Дарси 0,025. Напор вентилятора падает по параболе до нуля при свободном расходе. Условные параметры, без кривых конкретных деталей. Вентилятор меняет только 1D.</p><p>Тёплый воздух выходит над рампой в след. Выигрыш диффузора не измерен. Расчёт 3D использует гладкую оболочку без мелких креплений и выемок.</p></details>
 </div>`);
 const ductOld=new Map(),ductFog=new T.MeshBasicMaterial({color:0x14829a,transparent:true,opacity:.115,side:T.DoubleSide,depthWrite:false}),ductCore=new T.MeshStandardMaterial({color:0x346071,transparent:true,opacity:.37,side:T.DoubleSide,depthWrite:false});
 let ductBoth=false,ductClock=0,lastDuct=0,ductFrame=0,ductRate=0,ductPaused=false;
@@ -77,20 +77,36 @@ function animateDuct(now){
  }
  draw();ductFrame=requestAnimationFrame(animateDuct)
 }
+// Project each x-normal slice onto its local centreline normal.
+function coolingEstimate(dp,K,fan,free=.85){
+ let friction=0,minimum=Infinity;
+ for(let j=1;j<route.length;j++){
+  const a=route[j-1],b=route[j],dx=b[0]-a[0];
+  const ds=Math.hypot(dx,(b[1]+b[2]-a[1]-a[2])/2,(b[3]+b[4]-a[3]-a[4])/2);
+  const A=.5*(crossArea(a)+crossArea(b))*dx/ds;
+  const Dh=4*A/(2e-3*(b[2]-b[1]+b[4]-b[3]));
+  minimum=Math.min(minimum,A);friction+=.025*ds*.001/(Dh*A*A)
+ }
+ const coeff=.6125*(.45/crossArea(route[0])**2+K/.112712**2+2.4/minimum**2+1/crossArea(route.at(-1))**2+friction);
+ const passive=Math.sign(dp)*Math.sqrt(Math.abs(dp)/coeff);
+ const rate=fan>0&&passive<free?Math.sign(dp+fan)*Math.sqrt(Math.abs(dp+fan)/(coeff+(dp+fan>0?fan/free**2:0))):passive;
+ return {total:2*rate,minimum,coeff,boost:fan*Math.max(0,1-(Math.max(rate,0)/free)**2)}
+}
 function ductSettings(){
  const lbm=$('ductSource').selectedIndex===1,v=+$('ductSpeed').value,fan=lbm?0:+$('fanPa').value;
  const test=ductTests[ductTests.length-1],dp=test.dp*.6125*(v/3.6)**2;
- const loss=.45/.092568**2+4/.112712**2+2.4/.022116**2+1/.020972**2;
- ductRate=lbm?test.core*v/7.2:Math.sign(dp+fan)*Math.sqrt(Math.abs(dp+fan)/(.6125*loss));
+ const estimate=coolingEstimate(dp,4,fan,Math.max(.05,+$('fanFree').value)),fine=forces.gt8.at(-1);
+ ductRate=lbm?fine.core*v/200:estimate.total/2;
  const format=(x,n=2)=>x.toLocaleString('ru',{minimumFractionDigits:n,maximumFractionDigits:n});
  const row=(name,val)=>'<div class="loadRow"><span>'+name+'</span><strong>'+val+'</strong></div>';
  $('ductV').textContent=v;$('ductP').textContent=fan;$('fanPanel').hidden=lbm;
  const total=2*ductRate;
  $('ductReport').innerHTML='<b>Оба канала · '+(lbm?'LBM':'1D')+'</b><div class="forceBig down">'+format(total,lbm?5:3)+' м³/с</div>'+
- row('Направление',total>0?'Вход → сопло':total<0?'Сопло → вход':'Покой')+row('Напор потока',format(dp,1)+' Па')+row('Время до сопла',ductRate?format(volume/Math.abs(ductRate),2)+' с':'нет потока')+
- row('Скорость в ядре',format(ductRate/.112712,lbm?4:2)+' м/с')+row('На выходе',format(ductRate/.020972,lbm?4:2)+' м/с')+
- '<small>'+(total<0?'Обратное течение. ':total===0?'Нет перепада. ':'')+'Для отвода 60 кВт при нагреве воздуха на 30 °C нужно около 1,62 м³/с. '+(total<1.625?'Расход недостаточен.':'Нужна тепловая проверка.')+'</small>';
- $('ductAudit').innerHTML='<p>Суммарный расход LBM, м³/с. Сетка '+test.dx+' мм, Re 720.</p>'+['core','arch','exit'].map((k,j)=>row(['Ядра','Арки','Выходы'][j],format(test[k]*v/3.6,5))).join('')+'<small>Сумма скоростей по центрам ячеек среднего поля. Онлайн-расчёт 56 мм измеряет перенос через границы. Расхождение на сечениях указывает на погрешность. В режиме LBM движение точек привязано к расходу через ядра. В режиме 1D давление то же, а потери заданы отдельно.</small>'
+ row('Направление',total>0?'Вход → сопло':total<0?'Сопло → вход':'Покой')+row('Напор потока',format(dp,1)+' Па')+(lbm?'':row('Вентилятор',format(estimate.boost,1)+' Па'))+row('Время до сопла',ductRate?format(volume/Math.abs(ductRate),2)+' с':'нет потока')+
+ row('Скорость в ядре',format(ductRate/.112712,lbm?4:2)+' м/с')+row('На выходе',format(ductRate/crossArea(route.at(-1)),lbm?4:2)+' м/с')+
+ row('При ΔT воздуха 30 °C',format(Math.max(total,0)*1.225*1.005*30,1)+' кВт')+
+ '<small>Для 60 кВт нужно 1,62 м³/с. '+(total<1.625?'Расход ниже цели.':'Нужна тепловая проверка.')+' Оценка по теплоёмкости воздуха.</small>';
+ $('ductAudit').innerHTML='<p>Два борта, расход 3D в л/с при скольжении</p><div class="gridTest" style="grid-template-columns:repeat(4,1fr)"><b>мм</b><b>Ядра</b><b>Арки</b><b>Выход</b>'+forces.gt8.map(t=>'<span>'+t.dx+'</span>'+['core','arch','exit'].map(k=>'<span>'+format(t[k]*v*10,1)+'</span>').join('')).join('')+'</div><small>Поток через грани сетки. Расход существенно меняется от сетки к сетке. Разброс сечений на 32 мм '+format(fine.spread_pct,1)+' %. Сопло одного борта 765 см². Самое узкое сечение по нормали около '+format(estimate.minimum*1e4,0)+' см².</small>'
 }
 function ductCamera(){
  for(let [o,m] of ductOld){o.material=m;o.visible=true}ductOld.clear();
@@ -116,5 +132,5 @@ function channelScreen(i){
 }
 $('ductRotate').onclick=()=>{ductBoth=!ductBoth;ductCamera()};
 $('ductPause').onclick=()=>{ductPaused=!ductPaused;$('ductPause').textContent=ductPaused?'Продолжить':'Пауза'};
-$('ductSource').onchange=()=>{$('ductTime').value=$('ductSource').selectedIndex?'10':'0.1';ductSettings()};
-$('ductSpeed').oninput=$('fanPa').oninput=ductSettings;
+$('ductSource').onchange=()=>{$('ductTime').value=$('ductSource').selectedIndex?'1':'0.1';ductSettings()};
+$('fanFree').oninput=$('ductSpeed').oninput=$('fanPa').oninput=ductSettings;

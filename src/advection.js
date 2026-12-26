@@ -72,6 +72,26 @@ function meanTunnel(){
    }
    if(line.length>4)traces.push([kind,line])
   }
+  if(stats.variant==='long9'){
+   for(let x of [578,655,732,809])for(let y of [703,735,767,790]){
+    // Trace on both sides of the actual free throat. Reverse only
+    // the order of the upstream path so arrows always follow velocity.
+    for(let i=0;i<density;i++){
+     const pos={x:x+46*(i+.5)/density,y,z:656};
+     const line=[];
+     for(let sign of [-1,1]){
+      const p={...pos},half=[];
+      for(let j=0;j<88;j++){
+       const q={...p},a=advance(p,sign*6,true);
+       if(!a||a[0]<.00025)break;
+       half.push([q.x,q.y,q.z,a[0],j])
+      }
+      line.push(...(sign<0?half.slice(1).reverse():half))
+     }
+     if(line.length>4)traces.push([8,line])
+    }
+   }
+  }
   for(let y=16;y<1350;y+=222/density)for(let z=52;z<1550;z+=309/density)trace(-1290,y,z,0);
   for(let y=803;y<1030;y+=100/density)for(let z=308;z<1120;z+=190/density)trace(1410,y,z,7);
   for(let y=764;y<=998;y+=38)for(let z=310;z<675;z+=74)trace(2590,y,z,3);
@@ -83,6 +103,7 @@ function meanTunnel(){
  }
  function pulse(){
   const seed=(x,y,z,src)=>{particles.push({x,y,z,src,tag:0,born:steps});if(src===1)hits[0]++};
+  if(stats.variant==='long9')for(let x of [601,678,755,832])for(let y of [710,746,781])seed(x,y,656,8);
   for(let y=18;y<1250;y+=84)for(let z=60;z<1540;z+=160)seed(-1330,y,z,0);
   for(let i=0;i<8;i++)for(let j=0;j<6;j++){
     const wave=steps/72;

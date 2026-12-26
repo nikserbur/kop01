@@ -19,7 +19,7 @@ const metal=new T.MeshStandardMaterial({color:0x9ca3a9,metalness:.89,roughness:.
 function trim(geo,mat,pos,rot=[0,0,0],group=cosmetics){let ob=new T.Mesh(geo,mat);ob.position.set(...pos);ob.rotation.set(...rot);group.add(ob);return ob}
 const hpi=Math.PI/2,ring=(r,t=3)=>new T.TorusGeometry(r,t,8,90);
 for(let s of [-1,1]){
- for(let [x,y] of [[700,765],[3380,855]]){
+ for(let [x,y] of [[cfg.front,cfg.track_f/2],[cfg.rear,cfg.track_r/2]]){
   for(let r of [209,216,259,271])trim(ring(r,1.3),tire,[x,s*(y+(x===700?102:127)),293],[hpi,0,0]);
   for(let t of (x===700?[87,95]:[110,114]))trim(ring(196,5),softBlack,[x,s*(y+t),293],[hpi,0,0]);
   trim(ring(68,3),softBlack,[x,s*(y+56),293],[hpi,0,0]);
@@ -75,7 +75,7 @@ const linerMat=new T.MeshStandardMaterial({color:0x11151b,side:T.DoubleSide,roug
 outerSkin((name,m,pts,indices)=>{
  let geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));geom.setIndex(indices);geom.computeVertexNormals();
  let o=trim(geom,m==='paint'?lacquer:linerMat,[0,0,0],[0,0,0],styled);o.name='Skin_'+name
-});
+},cfg);
 function setSkin(){
  let use=$('surface').checked;
  styled.visible=use;
@@ -88,7 +88,7 @@ function setSkin(){
  let el=$('stylebox');el.hidden=mode!==0&&mode!==1;
  for(let obj of parts.panels.children){
   if(obj.name==='chinShort'){obj.visible=false;continue}
-  if(/^(screenRamp|screenEnd|chin|returnPanel|returnBelt|front_arch|rear_arch|fillet_|ridge|cap-?1_|haunch|bonnet|door|beltline|stem|mirror|pull|cheek|windowFrame|exit|vent_|bar|sill|rear_skirt|scoop_|outer_scoop|throat|aft_return|duct)/.test(obj.name))obj.visible=!use;
+  if(/^(archDuct|liner.*700|chin|returnPanel|returnBelt|front_arch|rear_arch|fillet_|ridge|cap-?1_|haunch|bonnet|door|beltline|stem|mirror|pull|cheek|windowFrame|exit|vent_|bar|sill|rear_skirt|scoop_|outer_scoop|throat|aft_return|duct)/.test(obj.name))obj.visible=!use;
  }
  for(let obj of parts.cooling.children)if(obj.name.startsWith('inlet_mouth'))obj.visible=!use;
  draw()

@@ -39,3 +39,4 @@ tzdata==2026.6
 vtk==9.3.1
 wslink==2.7.0
 yarl==1.25.1
+reportlab==5.2.0

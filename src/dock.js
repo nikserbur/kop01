@@ -4,7 +4,7 @@ const panel=$('dock'),tree=$('tree'),nativeLook=$('surface'),dyn=$('dyn'),btns=$
 $('slot').appendChild(document.querySelector('section'));document.body.appendChild(btns);
 document.querySelector('section p').hidden=true;
 for(let el of [document.querySelector('aside'),$('rig'),$('fem')])dyn.appendChild(el);
-dyn.insertAdjacentHTML('beforeend','<div id="rackUI" hidden><label>ХОД РЕЙКИ<input type="range" min="-42" max="42" value="0" id="rack"></label><div id="rackstatus"></div><small>Поворот при статической высоте. Ограничители требуют проверки.</small></div><div id="gasUI" hidden><select id="gas"><option value="">Три контура</option><option value="FuelFeed">Подача</option><option value="FuelReturn">Обратка</option><option value="FuelVent">Вентиляция</option></select><div id="gasstatus"></div><label><input id="ghost" type="checkbox" checked> Прозрачный кожух</label></div>');
+dyn.insertAdjacentHTML('beforeend','<div id="rackUI" hidden><label>ХОД РЕЙКИ<input type="range" min="-42" max="42" value="0" id="rack"></label><div id="rackstatus"></div><small>Поворот при статической высоте. Ограничители требуют проверки.</small><small id="rackProbe"></small></div><div id="gasUI" hidden><select id="gas"><option value="">Три контура</option><option value="FuelFeed">Подача</option><option value="FuelReturn">Обратка</option><option value="FuelVent">Вентиляция</option></select><div id="gasstatus"></div><label><input id="ghost" type="checkbox" checked> Прозрачный кожух</label></div>');
 let ortho=new T.OrthographicCamera(-1,1,1,-1,1,60000),orthoOn=false,unitWidth=4620;ortho.up.set(0,0,1);
 let pendingDraw=false;
 function redraw(){
@@ -60,10 +60,10 @@ $('axleView').onclick=axleView;
 $('quickForce').onclick=()=>{if(mode===9){
   $('forceSpeed').value=$('inputSpeed').value;
   const short=($('scalar').value==='detail'&&$('patchZone').value==='short')||($('scalar').value==='live'&&$('airEngine').selectedIndex===0&&$('windVariant').value==='short8');
-  $('roadMode').value=short?'short8':'road8';
+  $('roadMode').value=short?'short8':$('scalar').value==='live'&&($('airEngine').selectedIndex||$('windVariant').value==='long9')?'long9':'road8';
  }tabTo(2);jump(23)};
 $('quickFlow').onclick=()=>{if(mode===23){$('inputSpeed').value=Math.min(160,Math.max(40,Math.round($('forceSpeed').value/10)*10));$('vLive').textContent=$('inputSpeed').value}
- if(mode===23){$('windVariant').value=$('roadMode').value==='short8'?'short8':'road8';if($('windVariant').value==='short8')$('airEngine').selectedIndex=0}
+ if(mode===23){$('windVariant').value=['short8','road8','slip7'].includes($('roadMode').value)?($('roadMode').value==='short8'?'short8':'road8'):'long9';if($('windVariant').value==='short8')$('airEngine').selectedIndex=0}
  $('scalar').value='live';tabTo(2);jump(9)};
 const menuSets=[[],[0,1,2,20,21,22,17,18,19,10,12,13,14,7,5,6,11,4,3],[15,16,8,9,23]];
 function tabTo(n){
@@ -83,6 +83,31 @@ for(let [names,label] of groupDefs){
  makeBtn(div,'Только',()=>{for(let k in parts)parts[k].visible=keys.includes(k);sync()});
  tree.appendChild(div);groupInputs.push([keys,cb])
 }
+function inspectBody(which){
+ if(mode!==0)jump(0);
+ $('mountTools').hidden=true;
+ $('open').value=0;turn();perspective();
+ $('opacity').value=0;
+ for(const o of parts.wheels.children)o.visible=true;
+ for(const key of views[0][1].split(' '))if(parts[key])parts[key].visible=true;
+ const slot=cfg.arch_slots,d=cfg.diffuser,angle=(Math.atan(d.rise/(d.end-d.start))*180/Math.PI).toFixed(2).replace('.',',');
+ const hints={
+  vents:'На каждом крыле '+slot.x.length+' окна по '+slot.length+' × '+(slot.y[1]-slot.y[0])+' мм. Каналы проходят через подкрылок.',
+  cowl:'Капот заканчивается у нижнего уплотнителя. Передний канал остался открытым.',
+  flush:'Колея '+cfg.track_f+' мм. Шины по '+cfg.tire+' мм. При прямых колёсах ширина по шинам и по крыльям '+cfg.front_width+' мм.',
+  diffuser:'Центр '+(d.center_end-d.start)+' мм · уклон 20% (11,31°). Боковые каналы '+angle+'°. Сопла радиаторов выходят над ними.'
+ };
+ $('bodyHint').hidden=false;$('bodyHint').textContent=hints[which];
+ sync();
+ if(which==='flush')cameraPlane(1)
+ if(which==='vents')pose(-750,-1110,997,[777,-622,634]);
+ if(which==='cowl')pose(-2070,-1330,618,[850,0,782]);
+ if(which==='diffuser'){
+  cabinet();ground.visible=wallSet.visible=stage.visible=false;scene.background=null;document.body.classList.remove('studioMode');
+  pose(1920,-1230,-579,[3630,0,227]);
+ }
+}
+for(const key of ['cowl','vents','flush','diffuser'])$(key+'View').onclick=()=>inspectBody(key);
 function sideCorner(){
  $('mountTools').hidden=true;if(mode!==0)jump(0);perspective();pose(-1240,-2490,420,[2380,-690,715]);
 }
@@ -129,9 +154,12 @@ function cable(){
  pose(760,1560,940,[2690,286,key?490:460]);draw()
 }
 $('ghost').onchange=$('gas').onchange=cable;
+const rackSamples=/*PACKAGE*/;
 function rackMove(){
  let [mm,L,R]=specs[42+Number($('rack').value)];
  $('rackstatus').textContent=mm+' мм  /  лев. '+L.angle.toFixed(1)+'°  /  прав. '+R.angle.toFixed(1)+'°';
+ const samples=rackSamples.filter(a=>Math.abs(a.rack)===Math.abs(mm));
+ $('rackProbe').textContent=samples.length?'Минимум по выборке от −40 до +35 мм хода подвески · '+Math.min(...samples.map(v=>v.min_mm)).toFixed(1)+' мм. Проверена оболочка шины по неподвижным деталям.':'Между проверенными точками. Расчёт зазора есть на 0, ±10, ±20, ±30 и ±42 мм.';
  for(let g of ['links','wheels','steering','cabin'])for(let o of parts[g].children){
   let n=o.name;
   if(!o.userData.neutral)o.userData.neutral=o.matrix.clone();
@@ -139,6 +167,16 @@ function rackMove(){
   if(g==='steering'&&n==='slide')mat.makeTranslation(0,mm,0);
   if(g==='cabin'&&/^(spoke|steer)/.test(n)){
    mat.makeTranslation(1540,-330,732).multiply(new T.Matrix4().makeRotationAxis(new T.Vector3(1,0,.32).normalize(),mm*.11)).multiply(new T.Matrix4().makeTranslation(-1540,330,-732))
+  }
+  if(g==='steering'&&/^(rod_end|adjuster)/.test(n)){
+   const left=n.includes('-1'),r=left?L:R,z=specs[42][left?1:2];
+   if(n.startsWith('rod_end')){
+    const [a,b,c,d,e,f,g1,h,i]=r.R,[x,y,t]=r.x;
+    mat.set(a,b,c,x,d,e,f,y,g1,h,i,t,0,0,0,1);
+   }else{
+    const axis=j=>new T.Vector3(...j.end).sub(new T.Vector3(...j.start)).normalize();
+    mat.makeTranslation(...r.start).multiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(axis(z),axis(r)))).multiply(new T.Matrix4().makeTranslation(...z.start.map(x=>-x)));
+   }
   }
   if(n.startsWith('F')){
    let r=n.startsWith('FL')?L:R,[a,b,c,d,e,f,g1,h,i]=r.R,[x,y,z]=r.x;
@@ -173,7 +211,7 @@ function startStudio(){
  cabinet();draw()
 }
 const review=document.createElement('div');$('slot').appendChild(review);
-review.innerHTML='<button id="bayView">Выход за колесом</button> <button id="frameView">Крест и раскосы</button><div id="brNotes" hidden>Трубы выделены красным. По модели прибавка 6,08 кг и 19,2 % жёсткости на кручение. <br><button id="backFrame">Обычный вид</button></div>';
+review.innerHTML='<button id="bayView">Выход за колесом</button> <button id="frameView">Крест и раскосы</button><div id="brNotes" hidden>Трубы выделены красным. По модели прибавка 6,08 кг и 19,4 % жёсткости на кручение. <br><button id="backFrame">Обычный вид</button></div>';
 $('bayView').onclick=()=>{jump(0);perspective();pose(1280,-1080,426,[990,-767,482])};
 $('frameView').onclick=()=>{if(!tabIndex)tabTo(1);jump(5);perspective();pose(3570,-3250,2530,[2160,0,733]);highlightFrame(true)};
 $('backFrame').onclick=()=>highlightFrame(false);
@@ -196,6 +234,7 @@ function display(i){
  for(let o of parts.lid.children)if(/^(aerofoil|foil)/.test(o.name))o.visible=true;
  if(i===23){axleView();forceResults()}
  highlightFrame(false);review.hidden=![0,5,6].includes(i);
+ $('bodyHint').hidden=true;
  $('bayView').hidden=i!==0;
 
  $('rackUI').hidden=i!==17;$('gasUI').hidden=i!==18;document.querySelector('aside').hidden=i!==8;

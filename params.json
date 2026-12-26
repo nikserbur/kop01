@@ -2,7 +2,7 @@
   "length": 4505,
   "front": 700,
   "rear": 3380,
-  "track_f": 1530,
+  "track_f": 1555,
   "track_r": 1710,
   "wheel_R": 293,
   "tire": 205,
@@ -79,5 +79,28 @@
   "tail_transition_x": 4050,
   "tail_deck_z": 790,
   "foil_root_y": 543,
-  "foil_raise": 60
+  "foil_raise": 60,
+  "arch_slots": {
+    "x": [
+      578,
+      655,
+      732,
+      809
+    ],
+    "length": 46,
+    "y": [
+      684,
+      802
+    ]
+  },
+  "diffuser": {
+    "start": 3510,
+    "end": 4040,
+    "rise": 93,
+    "width": 1314,
+    "thickness": 6,
+    "center_end": 4190,
+    "center_rise": 136,
+    "center_width": 880
+  }
 }

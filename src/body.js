@@ -1,5 +1,23 @@
 // Styling surface, millimetres. Independent of the load paths and of the simplified tooling envelopes.
-function outerSkin(emit){
+function outerSkin(emit,cfg){
+ const spec=cfg.arch_slots, [y0,y1]=spec.y;
+ const cuts=spec.x.flatMap(x=>[x,x+spec.length]);
+ const crest=x=>sample([[12,588],[139,635],[346,701],[666,756],[920,755],[1111,756]],x);
+ const verge=x=>crest(x)-58*Math.max(0,1-x/900)-16*Math.max(0,1-((x-690)/670)**2);
+ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ function strips(label,side,layer,a,b,yi,yo,point){
+  const stations=[a,...cuts,b];
+  function section(tag,l,r,min,max){
+    patch(label+side+tag,layer,Math.max(4,Math.ceil((r-l)/6)),14,
+     (u,v)=>point(l+u*(r-l),min+(max-min)*v));
+  }
+  for(let i=1;i<stations.length;i++){
+   let l=stations[i-1],r=stations[i];
+   section('_i'+i,l,r,yi,y0);
+   section('_o'+i,l,r,y1,yo);
+   if(i%2)section('_m'+i,l,r,y0,y1);
+  }
+ }
  function sample(a,x){
    let i=0;
    while(i<a.length-2&&x>a[i+1][0])i++;
@@ -43,7 +61,30 @@ function outerSkin(emit){
    if(!rear&&x<255)x-=(1-x/255)**2*(179*q+11*Math.sin(q*Math.PI));
    return [x,s*(y-(rear?21:18)*(1-flare)**2+3*Math.sin(q*Math.PI)),zSide]
   };
-  patch((rear?'quarter':'wing')+s+'_'+k,'paint',Math.ceil((b-a)/6),50,outer)
+  if(rear)patch('quarter'+s+'_'+k,'paint',Math.ceil((b-a)/6),50,outer);
+  else{
+   // Use actual holes instead of decals. From Y=802 continue to
+   // the outer shoulder by a smooth re-parametrisation of the crown.
+   let crown=(x,y)=>{
+    const span=sample(w,x)-r-start;
+    const ratio=Math.min(1,(span-4)/(y1-start));
+    const t=y>y1?1-(1-(y1-start)*ratio/span)*(826-y)/24:(y-start)*ratio/span;
+    return outer((x-a)/(b-a),.38*t);
+   };
+   const tub=(x,y)=>[x,s*y,286+Math.sqrt(367**2-(x-X)**2)];
+   strips('crown',s,'paint',a,b,start,826,crown);
+   patch('wing'+s,'paint',Math.ceil((b-a)/6),32,(u,v)=>outer(u,.38+.62*v));
+   for(const [j,l] of spec.x.entries()){
+    const right=l+spec.length;
+    for(const [k,fn] of [t=>[l,y0+(y1-y0)*t],t=>[right,y0+(y1-y0)*t],
+          t=>[l+spec.length*t,y0],t=>[l+spec.length*t,y1]].entries()){
+     patch('vent'+s+'_'+j+'_'+k,'black',18,5,(u,v)=>{
+       const [x,y]=fn(u),z=crown(x,y)[2];
+       return [x,s*y,z+(tub(x,y)[2]-z)*v];
+     });
+    }
+   }
+  }
  }
  for(let j=0;j<2;j++)patch('arch'+rear+s+j,j?'black':'paint',100,3,(u,v)=>{
    let t=u*Math.PI,r=343+v*(j?-6:16),x=X+r*Math.cos(t);
@@ -51,12 +92,15 @@ function outerSkin(emit){
  })
  }
  // Rounded corner beads return inwards. Front wheelhouse is open aft.
- for(let [x0,hw] of [[700,765],[3380,855]]){
-  patch('tub'+s+x0,'black',88,4,(u,v)=>{
+ for(let [x0,hw] of [[cfg.front,cfg.track_f/2],[cfg.rear,cfg.track_r/2]]){
+  if(x0===700){
+   strips('tub',s,'black',x0-367,x0+367*Math.cos(.99),678,873,(x,y)=>
+    [x,s*y,286+Math.sqrt(Math.max(0,367**2-(x-x0)**2))]);
+  }else patch('tub'+s+x0,'black',88,4,(u,v)=>{
    let a=(x0===700?.94:0);let t=a+u*(Math.PI-a);
    return [x0+338*Math.cos(t),s*(hw+(x0===700?105:131)-(x0===700?215:305)*v),292+338*Math.sin(t)]
   });
-  patch('inner'+s+x0,'black',72,3,(u,v)=>[x0+336*Math.cos(u*Math.PI),s*(hw-116),293+v*336*Math.sin(u*Math.PI)])
+  if(x0!==700)patch('inner'+s+x0,'black',72,3,(u,v)=>[x0+336*Math.cos(u*Math.PI),s*(hw-116),293+v*336*Math.sin(u*Math.PI)])
  }
  // A turned lip at the leading edge and a full-depth inlet, independent from the door.
  function rounded(a,b,r,t){
@@ -121,15 +165,12 @@ function outerSkin(emit){
  for(let [n,a,b,lo,hi] of [[0,12,358,-564,564],[1,358,636,-564,-328],[2,358,636,328,564],[3,636,950,-564,564]])
  patch('bonnet'+n,'paint',24,36,(u,v)=>{
    let x=a+(b-a)*u,y=lo+(hi-lo)*v;
-   let upper=sample([[12,530],[139,567],[346,641],[666,730],[920,745],[1111,756],[1181,754]],x);
-   let dip=Math.max(0,1-Math.pow((x-690)/670,2))*16;
-   return [x,y,upper-dip+26*Math.pow(Math.abs(y/564),3)*Math.sin(Math.PI*x/950)+3*Math.cos(Math.PI*y/1128)-32*Math.cos(y*Math.PI/1128)*Math.sin((x-12)*Math.PI/938)*Math.max(0,1-Math.abs(x-228)/380)]
- });
- patch('scuttleFairing','paint',56,60,(u,v)=>{
-   const x=638+522*u, y=2*v-1, h=sample([[638,723],[740,744],[850,776],[950,814],[1050,856],[1160,871]],x);
-   const shoulder=sample([[638,735],[750,744],[950,751],[1160,871]],x);
-   const fade=Math.pow(Math.abs(y),14);
-   return [x,y*(589+69*fade),h+(shoulder-h)*fade+2.6*(1-y*y)];
+   const t=Math.abs(y/564),blend=ease((x-636)/314);
+   const upper=sample([[12,530],[139,567],[346,641],[666,730],[920,745],[1111,756],[1181,754]],x);
+   const mid=upper-Math.max(0,1-((x-690)/670)**2)*16+3
+      -32*Math.sin((x-12)*Math.PI/938)*Math.max(0,1-Math.abs(x-228)/380);
+   const centre=mid+(744-mid)*blend;
+   return [x,y,centre+(verge(x)-centre)*t**3];
  });
  // A swept, raised sill returning into the paired exits. No surface spans either nozzle.
  for(const s of [-1,1]){

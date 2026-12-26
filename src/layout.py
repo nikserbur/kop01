@@ -16,12 +16,13 @@ X=[265,p['front'],1110,1630,2360,2700,p['rear'],3865]
 S=p['cabin_clear']/2+26
 for char,sg in [('L',-1),('R',1)]:
  for j,x in enumerate(X):
-  for key,ww,zz in [('b',[495,556,S,S,S,631,636,615],[205,170,170,170,170,175,180,505]),('u',[480,560,S,S,S,603,645,620],[315,620,684,360,394,687,684,689])]:
+  for key,ww,zz in [('b',[495,556,539,S,S,631,636,615],[205,170,170,170,170,175,180,505]),('u',[480,560,S,S,S,603,645,620],[315,620,684,360,394,687,684,689])]:
    node(f'{char}{key}{j}',x+({3:-220,6:115}.get(j,0) if key=='b' else 0),sg*ww[j],zz[j]+p['floor']-145)
   if j==2:node(char+'u2',990,sg*666,726)
   link(f'{char}b{j}',f'{char}u{j}')
  for key in 'bu':chain([f'{char}{key}{j}' for j in range(len(X))])
- for j in [0,1,2,3,4,5,6]:link(f'{char}b{j}',f'{char}u{j+1}','brace')
+ link(char+'u1',char+'b2','brace')
+ for j in [0,2,3,4,5,6]:link(f'{char}b{j}',f'{char}u{j+1}','brace')
  node(char+'A',1635,sg*571,p['roof']-58)
  node(char+'B',2350,sg*558,p['roof']-66)
  node(char+'C',2360,sg*651,692)

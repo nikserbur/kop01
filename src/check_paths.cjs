@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const cp=require('node:child_process');
 const test=process.argv[2]||'road8';
-assert(['road8','fan8','short8'].includes(test));
+assert(['road8','fan8','short8','long9'].includes(test));
 const buf=test!=='road8'?require('node:zlib').gunzipSync(fs.readFileSync('flow/'+test+'.gz')):cp.execFileSync('.venv/bin/python',['-c',"import sys;sys.path.insert(0,'src');import field_pack;sys.stdout.buffer.write(field_pack.pack())"],{maxBuffer:12e6});
 const state=new Int16Array(new Uint8Array(buf).buffer);
 let measures=[],frames=0;

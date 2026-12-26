@@ -14,15 +14,17 @@ doc=doc.replace('</style>',"""header{pointer-events:none;width:calc(100vw - 345p
 doc=doc.replace('<aside>',"""<aside><label for="crew">СТАТИКА · ПЕРЕД / ЗАД</label>
 <select id="crew"><option value="0">Без экипажа</option><option value="1">Один · 80 кг</option><option selected value="2">Двое · 160 кг</option></select>
 <select id="bat" aria-label="Расположение АКБ"><option value="578">АКБ 14 кг спереди</option><option value="3250">АКБ сзади · сравнить</option></select><div id="frac"></div><div id="balance"><div></div></div><div id="static"></div>""").replace('<div id="controls">','''<div id="flowinfo" hidden><select id="scalar" aria-label="Поле"><option value="live" selected>Аэротруба · онлайн</option><option value="direction">Где поток обратный</option><option value="velocity">Карта скорости</option><option value="arch">Арка переднего колеса</option><option value="inlet">Боковой радиатор</option><option value="pressure">Давление</option><option value="paths">Линии тока</option><option value="hood">Поток через капот</option><option value="core">Траектории на входе</option></select> <select id="section" aria-label="Сечение"><option>Центр · Y 16 мм</option><option>У края крыши · Y 560</option><option>Колёса и каналы · Y 816</option><option>За бортом · Y 1 072</option></select><br><span id="colorscale"></span> <i></i><br><div id="airread"></div><div id="airhint"></div><small>LBM · 32 мм · Re 20 000. Упрощённая оболочка без вращения колёс. Расход и теплоотдача не подтверждены.</small></div><div id="split" hidden> <input id="move" type="range" min="0" max="950"></div><div id="controls">''')
-doc=doc.replace('views.forEach((v,i)',(src/'studio.js').read_text()+'\n'+(src/'body.js').read_text()+'\n'+(src/'detailview.js').read_text()+'\n'+(src/'finish.js').read_text()+'\n'+(src/'lab.js').read_text()+'\n'+(src/'advection.js').read_text()+'\n'+(src/'tunnel.js').read_text()+'\n'+(src/'online.js').read_text()+'\n'+(src/'flow.js').read_text()+'\n'+(src/'extra.js').read_text()+'\n'+(src/'dock.js').read_text()+'\n'+(src/'channel.js').read_text()+'\n'+(src/'study.js').read_text()+'\n'+(src/'refinement.js').read_text()+'\nviews.forEach((v,i)').replace('reset()}\n// Procedural','reset();extra(i)}\n// Procedural').replace('reset()}\nviews.forEach','reset();extra(i)}\nviews.forEach').replace('1.12,1.25/cam.aspect','1.25,1.42/cam.aspect').replace("$('case').onchange=read;read();","$('case').onchange=weights;weights();")
+doc=doc.replace('views.forEach((v,i)',(src/'studio.js').read_text()+'\n'+(src/'body.js').read_text()+'\n'+(src/'detailview.js').read_text()+'\n'+(src/'finish.js').read_text()+'\n'+(src/'lab.js').read_text()+'\n'+(src/'advection.js').read_text()+'\n'+(src/'tunnel.js').read_text()+'\n'+(src/'online.js').read_text()+'\n'+(src/'flow.js').read_text()+'\n'+(src/'extra.js').read_text()+'\n'+(src/'dock.js').read_text()+'\n'+(src/'channel.js').read_text()+'\n'+(src/'study.js').read_text()+'\n'+(src/'refinement.js').read_text()+'\n'+(src/'kpi.js').read_text()+'\nviews.forEach((v,i)').replace('reset()}\n// Procedural','reset();extra(i)}\n// Procedural').replace('reset()}\nviews.forEach','reset();extra(i)}\nviews.forEach').replace('1.12,1.25/cam.aspect','1.25,1.42/cam.aspect').replace("$('case').onchange=read;read();","$('case').onchange=weights;weights();")
 doc=doc.replace("?'active':'');reset()}","?'active':'');reset();extra(i)}")
 assert 'extra(i)}' in doc
 doc=doc.replace('/*SECTION_AUDIT*/',(out/'duct_check.json').read_text())
 doc=doc.replace('/*REFINED*/',(root/'flow/refined.json').read_text())
 import csv,base64,gzip
 from field_pack import pack
+doc=doc.replace('/*PACKAGE*/',json.dumps(json.loads((out/'pack_r9.json').read_text())['sweep']))
+doc=doc.replace('/*R9*/',(out/'r9.json').read_text()).replace('/*R9_FLOW*/',(root/'flow/long9.json').read_text())
 doc=doc.replace('/*SCENARIOS*/',(root/'flow/scenarios.json').read_text())
-for tag in ('short8','fan8'):
+for tag in ('short8','fan8','long9'):
  doc=doc.replace('/*'+tag.upper()+'*/',base64.b64encode((root/'flow'/(tag+'.gz')).read_bytes()).decode())
 doc=doc.replace('/*MEAN*/',base64.b64encode(gzip.compress(pack(),compresslevel=2,mtime=0)).decode())
 start=json.loads((root/'flow/start56.json').read_text())
@@ -47,8 +49,22 @@ for name,*numbers in rows('routing'):
  data.append([name,*map(int,numbers),sum(row[0]==name for row in rows('clamps')),center,span])
 doc=doc.replace('/*PATHS*/',json.dumps(data))
 doc=doc.replace('/*WEIGHT*/',json.dumps([[i[0],*i[-2:]] for i in weights]))
-for key,f in [('COMPARISON',root/'flow/comparison.json'),('FIELDS',root/'flow/sections.json'),('JETS',root/'flow/jets.json'),('THREE',src/'three.min.js'),('SCENE',root/'cad/scene.json'),('SHORT',root/'cad/short.json'),('CFG',root/'params.json'),('LINES',root/'flow/lines.json'),('RES',out/'results.json')]:doc=doc.replace('/*'+key+'*/',f.read_text().replace('</script>','<\\/script>'))
+# Typed mesh buffers, lossless at the 0.01 mm tessellation precision.
+# Keep the offline viewer below GitHub's 100 MiB single-file limit.
+import numpy as np
+mesh=[];positions=[];indices=[]
+for g,n,col,v,i in json.loads((root/'cad/scene.json').read_text()):
+ assert not i or (min(i)>=0 and max(i)<min(65536,len(v)//3))
+ mesh.append([g,n,col,len(v),len(i)])
+ positions.extend(v);indices.extend(i)
+xyz=np.rint(np.asarray(positions)*100).astype('<i4')
+assert np.max(np.abs(xyz*.01-positions))<1e-6
+for tag,data in [('VERTICES',xyz),('INDICES',np.asarray(indices,dtype='<u2'))]:
+ doc=doc.replace('/*'+tag+'*/',base64.b64encode(data.tobytes()).decode())
+doc=doc.replace('/*SCENE*/',json.dumps(mesh,separators=(',',':')))
+for key,f in [('COMPARISON',root/'flow/comparison.json'),('FIELDS',root/'flow/sections.json'),('JETS',root/'flow/jets.json'),('THREE',src/'three.min.js'),('SHORT',root/'cad/short.json'),('CFG',root/'params.json'),('LINES',root/'flow/lines.json'),('RES',out/'results.json')]:doc=doc.replace('/*'+key+'*/',f.read_text().replace('</script>','<\\/script>'))
 doc+='\n<!--\n'+(src/'THREE-LICENSE.txt').read_text()+'-->\n'
 artifact=root/'Kop01.html.tmp'
 artifact.write_text(doc)
+assert artifact.stat().st_size<100*1024**2
 artifact.replace(root/'Kop01.html')

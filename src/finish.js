@@ -35,18 +35,21 @@ for(let s of [-1,1]){
  }
  roundedPart(bodyTrim,[1187,s*791,209],[298,134,25],10,seal);
  for(let k=0;k<4;k++){
-  let t=k*Math.PI/2;trim(new T.CylinderGeometry(11,11,14,6),chrome,[700+49*Math.cos(t),s*842,293+49*Math.sin(t)],[0,0,0],bodyTrim);
+  let t=k*Math.PI/2;trim(new T.CylinderGeometry(11,11,14,6),chrome,[700+49*Math.cos(t),s*(cfg.track_f/2+77),293+49*Math.sin(t)],[0,0,0],bodyTrim);
   trim(new T.CylinderGeometry(11,11,14,6),chrome,[3380+49*Math.cos(t),s*932,293+49*Math.sin(t)],[0,0,0],bodyTrim)
  }
- for(let [x,y] of [[700,765],[3380,855]]){
+ for(let [x,y] of [[cfg.front,cfg.track_f/2],[cfg.rear,cfg.track_r/2]]){
   for(let i=0;i<72;i++){
    let a=i*Math.PI/36;trim(new T.BoxGeometry(4,x===700?176:227,3),tire,[x+292*Math.cos(a),s*y,293+292*Math.sin(a)],[0,-Math.PI/2-a,.18*Math.sin(i)],bodyTrim)
   }
  }
- for(let y of [265,532])pathGeo(bodyTrim,[[1162,s*(y-115),878],[1180,s*y,890],[1200,s*(y+98),901]],6,seal);
- pathGeo(bodyTrim,[[1160,s*586,878],[1176,s*496,887],[1180,s*311,890]],5,softBlack);
+ const screen=(x,y,lift)=>[x,s*y,744+(x-950)*391/645+lift];
+ pathGeo(bodyTrim,[screen(974,44,7),screen(986,304,7),screen(1000,574,7)],5.2,seal);
+ pathGeo(bodyTrim,[screen(955,565,9),screen(971,451,16),screen(986,304,15)],4.4,softBlack);
+ trim(new T.CylinderGeometry(11,11,9,16),softBlack,screen(955,565,6),[Math.PI/2,.545,0],bodyTrim);
  roundedPart(bodyTrim,[3949,s*838,508],[160,145,111],26,lacquer);
 }
+pathGeo(bodyTrim,[[950,-706,744],[950,0,744],[950,706,744]],5,seal);
 for(let ob of cosmetics.children){
  if(ob.geometry?.type==='SphereGeometry'||(ob.geometry?.type==='BoxGeometry'&&Math.abs(ob.position.y)>500&&ob.position.x<18))ob.visible=false
 }

@@ -54,7 +54,7 @@ bash src/short_window.sh "$dir" "$threads"
 .venv/bin/python src/analyze_gt.py "$dir"
 .venv/bin/python src/duct_check.py "$dir"
 .venv/bin/python src/stream.py "$dir/road8" "$dir/road6" "$dir/long6" "$dir/road7" "$dir/cut7"
-c++ -DCLASSIC -DDIFFUSE -DFASTBACK -DFILLETS -DUNDERCUT -DR8 -std=c++20 -O3 src/mask.cpp -o .venv/mask
+c++ -DCLASSIC -DDIFFUSE -DFASTBACK -DFILLETS -DUNDERCUT -DR8 -DR9 -DLONG_CENTER -std=c++20 -O3 src/mask.cpp -o .venv/mask
 .venv/mask flow/mask.bin
 node src/warm.cjs 6000
 node src/check_live.cjs

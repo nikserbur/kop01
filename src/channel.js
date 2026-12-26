@@ -1,5 +1,5 @@
 // One-dimensional section-average transport, using CAD stations and the pressure samples from the solver.
-const sectionAudit=/*SECTION_AUDIT*/;
+const sectionAudit={...r9.sections,.../*SECTION_AUDIT*/};
 const ductStations=/*DUCT*/,ductTests=/*PORTS*/,ductView=new T.Group();
 scene.add(ductView);ductView.visible=false;
 const channelButton=makeBtn($('dock').querySelector('.quick'),'Радиаторы → диффузор',()=>{tabTo(2);jump(24)});
@@ -14,7 +14,7 @@ $('dyn').insertAdjacentHTML('beforeend',`<div id="channelUI" hidden>
 <div class="tools"><button id="ductPause">Пауза</button><button id="ductRotate">Оба канала</button></div>
 <label>Масштаб времени<select id="ductTime"><option value="0.1">× 0,1 · замедлить</option><option selected value="1">× 1 · расчётное время</option><option value="10">× 10</option><option value="100">× 100</option></select></label>
 <small>Схема переноса. Точки идут по расчётным средним скоростям сечений. Их путь ограничен стенками канала. Бирюзовый обозначает подвод, оранжевый — участок после ядра. Цвет не измеряет температуру.</small>
-<button id="fanFlow">Через радиатор с вентиляторами</button><div id="fanTest"></div><details open><summary>Обратный поток · 100 км/ч</summary>
+<button id="fanFlow">Архив R8 · с вентиляторами</button><div id="fanTest"></div><details open><summary>Обратный поток · 100 км/ч</summary>
 <select id="auditGrid" aria-label="Режим сечения"></select><div id="signedFlow"></div></details><details open><summary>Проверка по трём сечениям</summary><div id="ductAudit"></div></details>
 <details><summary>Модель и ограничения</summary><p>Для борта потери равны ½ρQ² Σ(K/A²). Вход 0,45, ядро 4, повороты 2,4, выход 1. В поворотах берётся наименьшее сечение поперёк оси. Трение Дарси 0,025. Напор вентилятора падает по параболе до нуля при свободном расходе. Условные параметры, без кривых конкретных деталей. Ползунок вентилятора меняет только 1D. Отдельная проверка в 3D моделирует равномерный напор по всему сечению за ядром.</p><p>Тёплый воздух выходит над рампой в след. Выигрыш диффузора не измерен. Расчёт 3D использует гладкую оболочку без мелких креплений и выемок.</p></details>
 </div>`);
@@ -96,21 +96,21 @@ function coolingEstimate(dp,K,fan,free=.85){
 }
 function ductSettings(){
  const lbm=$('ductSource').selectedIndex===1,v=+$('ductSpeed').value,fan=lbm?0:+$('fanPa').value;
- const test=ductTests[ductTests.length-1],dp=test.dp*.6125*(v/3.6)**2;
- const estimate=coolingEstimate(dp,4,fan,Math.max(.05,+$('fanFree').value)),fine=forces.road8.find(r=>r.dx===32);
+ const test=variants.long9,dp=test.dp*.6125*(v/3.6)**2;
+ const estimate=coolingEstimate(dp,4,fan,Math.max(.05,+$('fanFree').value)),fine=forces.long9.find(r=>r.dx===32);
  ductRate=lbm?fine.core*v/200:estimate.total/2;
  const format=(x,n=2)=>x.toLocaleString('ru',{minimumFractionDigits:n,maximumFractionDigits:n});
  const row=(name,val)=>'<div class="loadRow"><span>'+name+'</span><strong>'+val+'</strong></div>';
  $('ductV').textContent=v;$('ductP').textContent=fan;$('fanPanel').hidden=lbm;
  const total=2*ductRate;
- $('ductReport').innerHTML='<b>Оба канала · '+(lbm?'LBM':'1D')+'</b><div class="forceBig down">'+format(total,lbm?5:3)+' м³/с</div>'+
+ $('ductReport').innerHTML='<b>R9 L · оба канала · '+(lbm?'LBM':'1D')+'</b><div class="forceBig down">'+format(total,lbm?5:3)+' м³/с</div>'+
  row('Направление',total>0?'Вход → сопло':total<0?'Сопло → вход':'Покой')+row('Напор потока',format(dp,1)+' Па')+(lbm?'':row('Вентилятор',format(estimate.boost,1)+' Па'))+row('Время до сопла',ductRate?format(volume/Math.abs(ductRate),2)+' с':'нет потока')+
  row('Скорость в ядре',format(ductRate/.112712,lbm?4:2)+' м/с')+row('На выходе',format(ductRate/crossArea(route.at(-1)),lbm?4:2)+' м/с')+
  row('При ΔT воздуха 30 °C',format(Math.max(total,0)*1.225*1.005*30,1)+' кВт')+
  '<small>Для 60 кВт нужно около 1,625 м³/с. '+(total<1.625?'Расход ниже цели.':'Нужна тепловая проверка.')+' Оценка по теплоёмкости воздуха.</small>';
- const trial=forces.fan8?.[0],base=fine;
- $('fanTest').innerHTML=trial?'<details><summary>Вентилятор · 3D при 100 км/ч</summary>'+row('Выкл. · 32 мм',format(base.core,3)+' м³/с')+row('Вкл. · 32 мм',format(trial.core,3)+' м³/с')+row('Через сопла',format(trial.exit,3)+' м³/с')+row('При ΔT 30 °C',format(trial.core*1.225*1.005*30,1)+' кВт')+'<small>Отдельный прогон с кожухом. Условные 250 Па при нулевом расходе и 0,55 м³/с на борт при свободном выходе. Не паспорт вентилятора. Карта траекторий показывает пассивный случай.</small></details>':'';
- $('ductAudit').innerHTML='<p>Два борта, расход 3D в л/с при движении дороги</p><div class="gridTest" style="grid-template-columns:repeat(4,1fr)"><b>мм</b><b>Ядра</b><b>Арки</b><b>Выход</b>'+forces.road8.map(t=>'<span>'+t.dx+'</span>'+['core','arch','exit'].map(k=>'<span>'+format(t[k]*v*10,1)+'</span>').join('')).join('')+'</div><small>Поток через грани сетки. Разброс сечений на 32 мм '+format(fine.spread_pct,1)+' %. Сопло одного борта 529 см². Самое узкое сечение по нормали около '+format(estimate.minimum*1e4,0)+' см².</small>'
+ const trial=forces.fan8?.[0],base=forces.road8[0];
+ $('fanTest').innerHTML=trial?'<details><summary>Архив R8 · вентилятор при 100 км/ч</summary>'+row('Выкл. · 32 мм',format(base.core,3)+' м³/с')+row('Вкл. · 32 мм',format(trial.core,3)+' м³/с')+row('Через сопла',format(trial.exit,3)+' м³/с')+row('При ΔT 30 °C',format(trial.core*1.225*1.005*30,1)+' кВт')+'<small>Отдельный прогон с кожухом. Условные 250 Па при нулевом расходе и 0,55 м³/с на борт при свободном выходе. Не паспорт вентилятора. Карта траекторий показывает пассивный случай.</small></details>':'';
+ $('ductAudit').innerHTML='<p>Два борта, расход 3D в л/с при движении дороги</p><div class="gridTest" style="grid-template-columns:repeat(4,1fr)"><b>мм</b><b>Ядра</b><b>Арки</b><b>Выход</b>'+forces.long9.map(t=>'<span>'+t.dx+'</span>'+['core','arch','exit'].map(k=>'<span>'+format(t[k]*v*10,1)+'</span>').join('')).join('')+'</div><small>Поток через грани сетки. Разброс сечений на 32 мм '+format(fine.spread_pct,1)+' %. Сопло одного борта 529 см². Самое узкое сечение по нормали около '+format(estimate.minimum*1e4,0)+' см².</small>'
 }
 $('fanFlow').onclick=()=>{
  $('windVariant').value='fan8';$('windMode').selectedIndex=1;$('flowSeed').selectedIndex=1;$('airEngine').selectedIndex=0;$('quickFlow').click()
@@ -122,7 +122,7 @@ function reportSections(){
 }
 for(const key of Object.keys(sectionAudit)){
  const [type,dx]=key.split('_');
- $('auditGrid').add(new Option(({road8:'R8',fan8:'R8 · вентиляторы',short8:'Короткий профиль'})[type]+' · '+dx+' мм',key))
+ $('auditGrid').add(new Option(({...kpiNames,road8:'R8',fan8:'R8 · вентиляторы',short8:'Короткий профиль'})[type]+' · '+dx+' мм',key))
 }
 $('auditGrid').onchange=reportSections;
 reportSections();

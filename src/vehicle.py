@@ -36,7 +36,7 @@ def dyn(k,mu=1.05,loss=.15,dt=.35,delta=0,cda=.72):
   if rpm>6500 and g==4:break
   a=min((force-roll)/(m*1.05),(mu*r*9.81-roll/m)/(1.05-mu*.46/2.68))
   v+=a*.01;clock+=.01;shift-=.01;acc.append((clock,v*3.6))
- return [round(next(t for t,x in acc if x>=s),2) for s in [60,100,160]],round(v*3.6,1),acc
+ return [next((round(t,2) for t,x in acc if x>=s),None) for s in [60,100,160]],round(v*3.6,1),acc
 cost=[
 ('Двигатель 21126 б/у, разборка и дефектовка',48,85,48,85,'45 тыс. за б/у [05]'),
 ('Поршни, шатуны, вкладыши, ГРМ, обработка',32,68,32,68,'Поршни 4,3 [06]'),

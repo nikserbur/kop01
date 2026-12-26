@@ -1,10 +1,27 @@
 <div id="ruler" hidden>500 мм</div><button id="collapse">Скрыть панель ›</button>
 <div id="dock">
 <nav id="tabs"><button class="active">Слои</button><button>Узлы</button><button>Расчёты</button></nav>
-<div class="quick"><button id="quickForce">Прижимная сила</button><button id="quickFlow">Аэротруба</button></div>
-<div class="scroll" id="scroll"><div id="viewpick"></div><div id="slot"></div><div id="dyn"></div>
+<div class="quick"><button id="kpiToggle" aria-expanded="false" aria-controls="kpiCard">KPI · 150 км/ч</button><button id="quickForce">Прижимная сила</button><button id="quickFlow">Аэротруба</button></div>
+<div class="scroll" id="scroll"><div id="kpiCard" hidden>
+ <div class="kpiTitle"><b>Сравнение · 150 км/ч</b><button id="kpiClose" aria-label="Закрыть сравнение">×</button></div>
+ <label for="kpiCase">Вариант</label><select id="kpiCase"></select>
+ <label for="kpiRef">База сравнения</label><select id="kpiRef"></select>
+ <select id="kpiMesh" aria-label="Общая сетка"><option value="32">Сетка 32 мм</option><option value="30">Сетка 30 мм</option><option value="28">Сетка 28 мм</option></select>
+ <div id="kpiNumbers" aria-live="polite"></div>
+ <details><summary>Цели и методика</summary>
+ <label for="kpiLimit">Предел CdA, м²</label> <input type="number" min="0.05" max="4" step="0.01" value="0.72" id="kpiLimit">
+ <p>Ориентиры проекта. CdA 0,72 м² взято из расчёта разгона. Для 60 кВт при нагреве воздуха на 30 °C нужно около 1,62 м³/с. Баланс указан только при прижиме на обеих осях.</p>
+ <p>Расчёт при 100 км/ч пересчитан на 150 км/ч. Силы ×2,25, расход ×1,5. Мощность равна сопротивлению, умноженному на скорость. Нулевой боковой ветер, неподвижные колёса, Re 20 000.</p>
+ <p>Выбор меняет таблицу. На модели установлен диффузор R9 L. Отдельных нормативов РАФ для этой компоновки здесь нет.</p>
+ </details>
+ <button id="kpiCsv">Скачать сравнение CSV</button>
+</div>
+<div id="viewpick"></div><div id="slot"></div><div id="dyn"></div>
 <div id="layerpanel">
 <div class="tools"><button id="entire">Вся машина</button><button id="less">Снять слой</button></div>
+<div class="tools"><button id="cowlView">Капот</button><button id="ventsView">Прорези арок</button></div>
+<div class="tools"><button id="flushView">Колея спереди</button><button id="diffuserView">Диффузор</button></div>
+<small hidden id="bodyHint"></small>
 <div class="tools"><button id="aftView">Задняя стойка</button><button id="aftWind">Поток у борта</button></div><div class="tools"><button id="mountView">Крыло на крышке</button><button id="wakeView">Скат и поток</button></div><div id="mountTools" hidden>
  <div class="tools"><button id="saddleView">Верхний узел</button><button id="footView">Основание</button></div>
  <div class="tools"><button id="railView">Снизу</button><button id="liftView">Снять узел</button></div>
@@ -13,5 +30,5 @@
 <div id="tree"></div></div>
 <div class="subhead">ОКРУЖЕНИЕ</div><select id="env" aria-label="Освещение"><option value="yard">Паддок · дневной свет</option><option value="flat">Светлая студия</option><option value="grid">Координатная сетка</option></select>
 <small>Тяните мышью для вращения, правой кнопкой для сдвига. Колесо меняет масштаб.</small></div>
-<div id="dockfooter">4 505 × 2 000 × 1 254 мм &nbsp; / &nbsp; база 2 680<br>Проектная компоновка · без допуска РАФ</div>
+<div id="dockfooter">4 505 × 2 005 × 1 254 мм &nbsp; / &nbsp; база 2 680<br>Проектная компоновка · без допуска РАФ</div>
 </div>

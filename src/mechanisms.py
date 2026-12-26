@@ -14,10 +14,10 @@ for s in [-1,1]:
  part(g,'plate'+str(s),rect(822,s*207,221,115,48,8),steel)
  for x in [781,863]:stud(g,'rack',(x,s*207,231),(0,0,1),10,33,'rack saddle')
  part(g,'rack_support'+str(s),tube((822,s*207,221),(700,s*298,170),23,2).cut(cyl((700,-556,170),(700,556,170),19)),steel)
- a=np.array([822,s*360,260]);u=np.array([5,319*s,14]);u=u/np.linalg.norm(u)
+ a=np.array([822,s*360,260]);u=np.array([5,316.5*s,14]);u=u/np.linalg.norm(u)
  for i in [138,181]:
   part(g,'adjuster'+str((s,i)),tube(a+u*i,a+u*(i+21),25,4),al)
- part(g,'rod_end'+str(s),cyl((827,s*679,254),(827,s*679,296),11),steel)
+ part(g,'rod_end'+str(s),cyl((827,s*676.5,254),(827,s*676.5,296),11),steel)
 for i,(a,b,diam,mat) in enumerate([((822,-142,260),(895,-138,378),55,rim),((895,-138,378),(965,-149,494),23,steel),((965,-149,494),(1290,-330,648),22,al),((1014,-176,517),(1171,-264,590),32,steel),((1290,-330,648),(1480,-330,712),49,rim)]):
  cylinder('column'+str(i),a,b,diam,mat)
 for i,(x,y,z) in enumerate([(965,-149,494),(1290,-330,648)]):

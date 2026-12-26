@@ -1,0 +1,285 @@
+{
+  "width": 1760.0,
+  "slot_rays": 72,
+  "vertex_gaps_mm": {
+    "rear": 17.77,
+    "links": 27.24,
+    "drive": 98.0,
+    "panels": 57.0,
+    "pipes": 375.96,
+    "cooling": 32.29,
+    "supports": 14.78
+  },
+  "sweep": [
+    {
+      "travel": -40,
+      "rack": -42,
+      "min_mm": 12.09,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": -30,
+      "min_mm": 29.43,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": -20,
+      "min_mm": 39.99,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": -10,
+      "min_mm": 43.37,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": 0,
+      "min_mm": 46.2,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": 10,
+      "min_mm": 44.74,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": 20,
+      "min_mm": 41.48,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": 30,
+      "min_mm": 31.07,
+      "hits": {}
+    },
+    {
+      "travel": -40,
+      "rack": 42,
+      "min_mm": 21.31,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": -42,
+      "min_mm": 16.24,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": -30,
+      "min_mm": 31.15,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": -20,
+      "min_mm": 40.46,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": -10,
+      "min_mm": 43.72,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": 0,
+      "min_mm": 46.63,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": 10,
+      "min_mm": 45.38,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": 20,
+      "min_mm": 40.41,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": 30,
+      "min_mm": 30.02,
+      "hits": {}
+    },
+    {
+      "travel": -20,
+      "rack": 42,
+      "min_mm": 20.42,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": -42,
+      "min_mm": 17.81,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": -30,
+      "min_mm": 28.42,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": -20,
+      "min_mm": 38.33,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": -10,
+      "min_mm": 40.69,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": 0,
+      "min_mm": 44.83,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": 10,
+      "min_mm": 41.36,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": 20,
+      "min_mm": 40.52,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": 30,
+      "min_mm": 30.27,
+      "hits": {}
+    },
+    {
+      "travel": 0,
+      "rack": 42,
+      "min_mm": 20.7,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": -42,
+      "min_mm": 16.37,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": -30,
+      "min_mm": 21.76,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": -20,
+      "min_mm": 23.04,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": -10,
+      "min_mm": 24.26,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": 0,
+      "min_mm": 25.22,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": 10,
+      "min_mm": 25.11,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": 20,
+      "min_mm": 25.13,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": 30,
+      "min_mm": 25.19,
+      "hits": {}
+    },
+    {
+      "travel": 20,
+      "rack": 42,
+      "min_mm": 18.76,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": -42,
+      "min_mm": 8.94,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": -30,
+      "min_mm": 10.5,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": -20,
+      "min_mm": 11.45,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": -10,
+      "min_mm": 12.3,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": 0,
+      "min_mm": 13.09,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": 10,
+      "min_mm": 13.57,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": 20,
+      "min_mm": 13.93,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": 30,
+      "min_mm": 14.1,
+      "hits": {}
+    },
+    {
+      "travel": 35,
+      "rack": 42,
+      "min_mm": 9.15,
+      "hits": {}
+    }
+  ]
+}

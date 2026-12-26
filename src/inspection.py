@@ -49,7 +49,8 @@ d=dict(planes=stats,duct=[check_duct(inside,32,3400),check_duct(m>1,56,1904)],
 assert all(row['connected'] for row in d['duct']), 'Broken voxel duct'
 (out/'flow_checks.json').write_text(json.dumps(d,indent=2))
 print(d['duct'],stats[3],d['axial_difference_pct'])
-for name,half,track,width in [('front',880,1530,205),('rear',995,1710,255)]:
+params=json.loads((root/'params.json').read_text())
+for name,half,track,width in [('front',params['front_width']/2,params['track_f'],params['tire']),('rear',995,params['track_r'],params['rear_tire'])]:
  rows=[]
  for a in list(csv.reader(open(out/(name+'_travel.csv'),encoding='utf-8-sig'),delimiter=';'))[1:]:
   h,c,t,y=map(float,a[:4]);s=abs(math.sin(math.radians(c)))

@@ -1,5 +1,5 @@
 // Planar cuts and volume probes are taken from the same five 32 mm fields.
-const zoneFields={.../*COMPARISON*/,road8:fields};
+const zoneFields={.../*COMPARISON*/,road8:fields,long9:variants.long9.fields};
 const zoneDefs={
  roof:{title:'Скат за крышей',slice:4,window:[1730,4870,1690],box:[2410,3820,753,1350],label:[2920,525,'КОРМА'],unit:'Давление Cp'},
  screen:{title:'Низ лобового стекла',slice:4,window:[250,2170,1480],box:[840,1570,725,1280],label:[1120,480,'ОСНОВАНИЕ СТЕКЛА']},
@@ -12,7 +12,7 @@ $('scalar').add(new Option('Сравнить три зоны','study'),1);
 $('scalar').insertAdjacentHTML('afterend',`<div id="zoneUI" hidden>
  <select id="zoneSelect" aria-label="Область сравнения"><option value="roof">Скат за крышей</option><option value="screen">Низ лобового стекла</option><option value="sill">Порог у радиатора</option></select>
  <select id="zoneWhat" aria-label="Измерение"><option value="pressure">Давление Cp</option><option value="direction">Направление Ux</option></select>
- <select id="zoneVersion" aria-label="Профиль"><option value="road6">А · короткий скат</option><option value="long6">Б · удлинённый скат</option><option value="road7">В · R7 в сборе</option><option value="cut7">Г · проход под входом</option><option value="road8" selected>Д · R8 в сборе</option></select></div>`);
+ <select id="zoneVersion" aria-label="Профиль"><option value="road6">А · короткий скат</option><option value="long6">Б · удлинённый скат</option><option value="road7">В · R7 в сборе</option><option value="cut7">Г · проход под входом</option><option value="road8">Д · R8 в сборе</option><option value="long9" selected>Е · R9 L</option></select></div>`);
 function selectStudy(name){
  $('scalar').value='study';$('zoneSelect').value=name;$('zoneWhat').value=name==='roof'?'pressure':'direction';
 }
@@ -21,7 +21,7 @@ $('zoneWhat').onchange=$('zoneVersion').onchange=()=>paintFlow();
 const zoneFmt=(x,d=1)=>x.toFixed(d).replace('.',',');
 function studyInfo(f,signed){
  const zone=$('zoneSelect').value,which=$('zoneVersion').value;
- const labels={road6:'А',long6:'Б',road7:'В',cut7:'Г',road8:'Д'};
+ const labels={road6:'А',long6:'Б',road7:'В',cut7:'Г',road8:'Д',long9:'Е'};
  const rows=Object.entries(labels).map(([id,name])=>{
    const t=forces[id].find(x=>x.dx===32).zones[zone];
    return [name,zoneFmt(t.cp,3),zoneFmt(100*t.reverse)+' %',zoneFmt(t.low_l,0)].map(s=>'<span style="'+(id===which?'color:#096660;font-weight:700;background:#d6eeea':'')+'">'+s+'</span>').join('')
@@ -29,7 +29,7 @@ function studyInfo(f,signed){
  const near=signed?'Оранжевый — к носу, синий — к корме.':'Синий — разрежение, красный — повышенное давление.';
  const grids=forces[which].map(r=>{let b=r.zones[zone];return '<span>'+r.dx+'</span><span>'+zoneFmt(b.cp,3)+'</span><span>'+zoneFmt(b.reverse*100)+' %</span>'}).join('');
  $('airhint').innerHTML='<b>Срез Y '+f.y+' мм · 100 км/ч</b><br>'+near+
- (which==='cut7'?'<div class="warning">Проба Г · только расчёт. В CAD стоит Д.</div>':'')+
+ (which==='cut7'?'<div class="warning">Проба Г · только расчёт. В CAD стоит Е.</div>':'')+
  '<div class="gridTest studyGrid"><b>32</b><b>Cp</b><b>Ux &lt; 0</b><b>Литры</b>'+rows+'</div>'+
  'Среднее Cp, доля ячеек с Ux &lt; 0 и объём при Cp &lt; −0,2. Пунктир ограничивает зону замера.'+
  (zone==='sill'?'<div class="loadRow">Через ядра · 32 мм<b>'+zoneFmt(forces[which].find(a=>a.dx===32).core,3)+' м³/с</b></div>':'')+

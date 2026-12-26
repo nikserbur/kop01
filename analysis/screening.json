@@ -13,16 +13,16 @@
   "foot_cell_limit": 735,
   "sensitivity": {
     "roof_down": {
-      "average_mm_per_kN": 0.007573658304981644,
-      "peak_node_mm_per_kN": 0.008672843914027803
+      "average_mm_per_kN": 0.007592870678477576,
+      "peak_node_mm_per_kN": 0.008551759251461804
     },
     "roof_side": {
-      "average_mm_per_kN": 0.0641995938482066,
-      "peak_node_mm_per_kN": 0.08023830135574936
+      "average_mm_per_kN": 0.06428188878289569,
+      "peak_node_mm_per_kN": 0.07989266192479126
     },
     "roof_fore": {
-      "average_mm_per_kN": 0.20467195416984232,
-      "peak_node_mm_per_kN": 0.34399653666588365
+      "average_mm_per_kN": 0.18157431889761277,
+      "peak_node_mm_per_kN": 0.3049427280040958
     }
   }
 }

@@ -40,10 +40,24 @@ def chassis():
    add('wheels',t+'_disc',C(130,-34,-14),steel)
    if j:add('drive',t+'_shaft',C(15,-585,-40),steel)
    suspension(j,s,t)
- add('floor','undershield',box(2,-584,f,3508,1168,5),bk)
- ramp=plate(3510,f+6,4040,f+72,1314,6)
- add('floor','diffuser',ramp,ink)
- for yy in [-501,-175,175,501]:add('floor',f'fin{yy}',panel([(3520,f),(4040,f+66),(4040,f)],yy,yy+5),bk)
+ def relief(q):
+  for sign in (-1,1):q=q.cut(rect(697,sign*756,60,788,412,150))
+  return q
+ add('floor','undershield',relief(box(2,-584,f,3508,1168,5)),bk)
+ diff=p['diffuser'];start,end=diff['start'],diff['end']; h=diff['thickness']
+ # The longer central panel extends under the wing, between the two outlets.
+ # Keep the outer ramps low to clear the outlet walls and rear suspension.
+ mid=diff['center_width']/2; tip=diff['center_end'];rise=diff['center_rise']
+ wing=diff['width']/2-mid-3
+ add('floor','diffuser_center',plate(start,f+h,tip,f+h+rise,mid*2,h),ink)
+ for side in (-1,1):
+  center=side*(mid+3+wing/2)
+  add('floor','diffuser_side'+str(side),plate(start,f+h,end,f+h+diff['rise'],wing,h,center),ink)
+  # Longitudinal fences form the riser between the two surfaces.
+  y=side*(mid+1.5)
+  add('floor','fin_step'+str(side),panel([(start,f),(start,f+h),(tip,f+h+rise),(tip,f+13),(end,f)],y-1.5,y+1.5),bk)
+  for yy,e,dh in [(175*side,tip,rise),(501*side,end,diff['rise'])]:
+   add('floor',f'fin{yy}',panel([(start,f),(e,f+dh),(e,f)],yy-2.5,yy+2.5),bk)
  # Rounded return integrated in the lower bumper, independent of the side skirts.
  base=pr([(x,y,145) for x,y in [(2,-870),(288,-870),(288,-584),(2,-584),(2,584),(288,584),(288,870),(2,870),(0,870),(0,-870)]],(0,0,15))
  add('floor','apron',base,bk)
@@ -54,7 +68,7 @@ def chassis():
  cavity=panel([(-299,166),(-289,147),(-256,127),(-200,109),(-139,100),(-35,100),(-4,101),(-4,257),(-36,235),(-106,206),(-184,192),(-249,187),(-287,179)],-850,850)
  cavity=cavity.intersect(pr([(x,y,0) for x,y in [(-301,-644),(-213,-850),(0,-850),(0,850),(-213,850),(-301,644)]],(0,0,300)))
  add('panels','chin',chin.cut(cavity),red)
- add('floor','throatTray',panel([(0,97.346),(43,99),(155,113),(300,133),(398,145),(365,145),(300,137),(155,117),(43,103),(0,101.346)],-854,854),bk)
+ add('floor','throatTray',relief(panel([(0,97.346),(43,99),(155,113),(300,133),(398,145),(365,145),(300,137),(155,117),(43,103),(0,101.346)],-854,854)),bk)
  for sg in (-1,1):
   add('floor','throatEdge'+str(sg),panel([(0,101.346),(43,103),(155,117),(300,137),(365,145),(0,145)],sg*852-2,sg*852+2),bk)
  for sg in (-1,1):
@@ -81,7 +95,7 @@ def chassis():
    add('cabin','belt'+u+str(t),panel([(x-104,z+7),(xx+56,zz+45),(xx+76,zz+42),(x-78,z+6)],y+t*93-23,y+t*93+23),red)
   add('fit','helmet'+u,Solid.makeSphere(150,(xx,y,zh),angleDegrees1=-90),orange)
   add('fit','torso'+u,cyl((x,y,z),(xx,y,zz),99),orange)
-  add('cabin','footwell'+u,box(762,y-220,199,704,440,3),al)
+  add('cabin','footwell'+u,box(762,y-220,199,704,440,3).cut(rect(1100,s*552,194,365,86,16)),al)
   if s==1:
    d=p['passenger_foot_x'];add('cabin','rest',plate(d-36,409,d+85,211,370,7,y),steel)
   else:
@@ -153,18 +167,35 @@ def cladding():
   add('panels','scoop_return'+str(s),rect(2907,s*986,212,24,6,512),red)
   add('panels','scoop_top'+str(s),plate(2795,750,2865,754,273,9,s*857),red)
   add('panels','scoop_bottom'+str(s),plate(2795,233,2860,227,273,9,s*857),red)
+  # Matched openings in the crown and liner, with closed side walls
+  # between the two panels. The throat of each cut stays clear.
+  spec=p['arch_slots'];sy=sum(spec['y'])*s/2; span=spec['y'][1]-spec['y'][0]
+  def vented(sh):
+   for x in spec['x']:
+    sh=sh.cut(rect(x+spec['length']/2,sy,550,spec['length'],span,280))
+   return sh
+  def crown(x):
+   return 735+(x-672)*(50/314 if x<672 else 11/428)
+  for no,x in enumerate(spec['x']):
+   a=x-2;b=x+spec['length']+2
+   cap=[(i,crown(i)-6) for i in sorted({a,672,b}) if a<=i<=b]
+   wall=panel([(a,540),(b,540)]+cap[::-1],sy-span/2-2,sy+span/2+2)
+   wall=wall.cut(cyl((700,-950,286),(700,950,286),370))
+   add('panels',f'archDuct{s}_{no}',vented(wall),bk)
   for xc in [700,3380]:
-   top=344;rr=347
+   top=344;rr=367 if xc==700 else 347
    t0=.99 if xc==700 else 0
    shape=[(xc+r*math.cos(th),286+r*math.sin(th)) for r,aa in [(rr,np.linspace(t0,math.pi,48)),(rr+3,np.linspace(math.pi,t0,48))] for th in aa]
    width=873 if xc==700 else 987
-   add('panels','liner'+str((s,xc)),panel(shape,min(678*s,width*s),max(678*s,width*s)),ink)
+   liner=panel(shape,min(678*s,width*s),max(678*s,width*s))
+   add('panels','liner'+str((s,xc)),vented(liner) if xc==700 else liner,ink)
   for z in [330,510]:add('panels',f'bar{s}_{z}',rect(1173,760*s,z,232,168,6),steel)
   add('panels','nearwing'+str(s),plate(2334,755,3875,754,34,11,636*s),red)
   for z in [202,733]:add('panels',f'duct{s}_{z}',rect(2814,860*s,z,50,264,10),red)
   for j,(a,b,c,d) in enumerate([(24,574,358,685),(358,685,672,735),(672,735,1100,746),(1100,746,1310,745)]):
    w=294 if j<3 else 199
-   add('panels',f'cap{s}_{j}',plate(a,b,c,d,w,6,(565+w/2)*s),red)
+   cap=plate(a,b,c,d,w,6,(565+w/2)*s)
+   add('panels',f'cap{s}_{j}',vented(cap) if j in (1,2) else cap,red)
   contour=[(2830,766),(2960,772),(3120,812),(3220,847),(3300,865),(3450,865),(3560,847),(3650,793),(3750,750),(4010,760)]
   for j,((a,b),(c,d)) in enumerate(zip(contour,contour[1:])):
    add('panels',f'haunch{s}_{j}',plate(a,b,c,d,317,6,s*814.5),red)
@@ -211,12 +242,8 @@ def cladding():
    z=671+52*(x-358)/314
    add('extractor',f'tab{x}_{y}',rect(x,y,z-11,23,23,4),steel)
    add('extractor',f'fast{x}_{y}',cyl((x,y,z-18),(x,y,z+1),3),steel)
- # The scuttle fairing ends at the glass and keeps the hood exits clear.
- cowl_pts=[(638,723),(740,744),(850,776),(950,814),(1050,856),(1160,871)]
- for no,((x,z),(x1,z1)) in enumerate(zip(cowl_pts,cowl_pts[1:])):
-  add('panels','screenRamp'+str(no),plate(x,z,x1,z1,1180,4),red)
+ # Bonnet ends directly against the lower windscreen seal.
  for sg in (-1,1):
-  add('panels','screenEnd'+str(sg),panel(cowl_pts+[(950,744),(740,728)],590*sg-2,590*sg+2),red)
   # The lower relief stays open below the intake.
   add('panels','mouthReturn'+str(sg),plate(2793,246,2990,223,210,4,sg*882),red)
  add('glass','windshield',pr([(950,-706,744),(1595,-611,1135),(1595,611,1135),(950,706,744)],(4,0,-5)),glass)

@@ -11,16 +11,18 @@ def hose(g,key,coords,d):
 for sg,ss in [(-1,'L'),(1,'R')]:
  # Thin inner arch fence with service apertures at upright and tie rod.
  y=sg*654
- inner=panel([(350,158),(350,370),(466,566),(620,642),(780,642),(1010,541),(1040,165)],y-2,y+2)
- for xx,zz,l,h in [(699,159,165,216),(825,209,106,141),(956,155,205,520)]:
-  inner=inner.cut(rect(xx,y,zz,l,12,h))
+ def arch_section(x,b,h):
+  return cq.Wire.makePolygon([V(x,sg*a,z) for a,z in [(b-2,158),(b+2,158),(b+2,h),(b-2,h)]],close=True)
+ inner=Solid.makeLoft([arch_section(*row) for row in [(350,542,370),(466,542,566),(600,578,642),(700,618,642),(780,604,642),(898,548,590),(1010,542,541),(1040,542,165)]],True)
+ for xx,zz,l,h in [(699,159,260,447),(825,209,106,141)]:
+  inner=inner.cut(rect(xx,sg*591,zz,l,180,h))
  add('wheelair','shield'+ss,inner,ink)
  # Two flared ducts outside the headlamp cups.
- st=[(54,738,767,324,475),(152,740,827,324,475),(328,717,837,302,444),(365,721,835,294,436)]
+ st=[(54,738,767,324,475),(152,740,827,324,475),(328,717,837,302,444),(340,721,835,294,436)]
  for j,(aa,bb) in enumerate(zip(st,st[1:])):
   def loft(g):return Solid.makeLoft([profile(row,g) for row in (aa,bb)],True)
   add('wheelair','supply'+ss+str(j),loft(2).cut(loft(0)),rim)
- for x,y,z in [(158,835,414),(325,847,385),(428,sg*0+649,420),(898,649,422)]:
+ for x,y,z in [(158,835,414),(325,847,385),(428,537,420),(898,543,422)]:
   add('wheelair','stud'+ss+str(x),cyl((x,sg*y,z),(x,sg*(y+10),z),4),steel)
  # Support tab terminates on surface of cage. No drillings in the main hoop.
  def tab(n,a,b):

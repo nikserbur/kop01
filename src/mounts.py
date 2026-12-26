@@ -47,7 +47,12 @@ for s in [-1,1]:
  for x in [3540,3740]:hardware.append([f'Wing{s}_{x}','foilbase'+str(s),x,543*s,round(deck_z(x)+8,2),8,'rail'])
  fix('lid','side_rail'+str(s)+'1',(2740,s*543,deck_z(2740)-6),(0,0,1),8,15,16)
  fix('lid','side_rail'+str(s)+'0',(3840,s*543,deck_z(3840)-6),(0,0,1),8,15,16)
- for j in [3590,3860]:fix('floor','diffuser',(j,557*s,151+(j-3510)*66/530),(0,0,1),6,16,6)
+ diff=p['diffuser']; slope=diff['rise']/(diff['end']-diff['start'])
+ for j in [3590,3860]:
+  fix('floor','diffuser_side'+str(s),(j,557*s,p['floor']+diff['thickness']+(j-diff['start'])*slope),(-slope,0,1),6,16,diff['thickness'])
+ slope=diff['center_rise']/(diff['center_end']-diff['start'])
+ for j in [3610,3850,4015]:
+  fix('floor','diffuser_center',(j,352*s,p['floor']+diff['thickness']+(j-diff['start'])*slope),(-slope,0,1),6,16,diff['thickness'])
 dump('mounts','id part X Y Z nominal_mm pad',hardware)
 # Reinforced bulkhead volume, separate fuel enclosure; no fluid line traverses the cockpit.
 add('pipes','master_envelope',box(480,-258,313,151,134,94),steel)

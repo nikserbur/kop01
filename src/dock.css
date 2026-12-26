@@ -58,3 +58,33 @@ section{position:static;max-width:none;line-height:1.45}section p,aside p{displa
 #airhint details{margin:6px 0}
 #airhint summary{cursor:pointer;color:#086a69;font-weight:600}
 @media(max-width:640px){#dock .quick{grid-template-columns:1fr 1fr}}
+#kpiToggle{grid-column:1/-1;display:flex;justify-content:space-between;padding:8px 11px;align-items:center}
+#kpiToggle::after{content:'＋'}#kpiToggle.active::after{content:'−'}
+#kpiCard{margin:0 0 14px;padding:10px;border:1px solid #d4dfe2;background:#fff;border-radius:10px;font-size:12px;line-height:1.42}
+#kpiCard label{font-size:11px;font-weight:600;letter-spacing:0;color:#526571}
+#kpiCard select{font-size:12px;padding:6px;margin:2px 0 5px}
+.kpiTitle{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:4px}
+#kpiClose{border:0;font-size:19px;padding:1px 5px}
+.kpiTable{display:grid;grid-template-columns:1.55fr 1fr 1fr;font-variant-numeric:tabular-nums;margin:5px 0 9px}
+.kpiTable>*{padding:5px 0;border-bottom:1px solid #e6eaed;text-align:right}
+.kpiTable>*:nth-child(3n+1){text-align:left}
+.kpiTable strong{font-size:11px;color:#51616d}
+.kpiStats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0;background:#f0f5f6;padding:8px;border-radius:6px;color:#50666f;font-size:11px}
+.kpiStats b{display:block;color:#172933;font-size:14px;font-variant-numeric:tabular-nums}
+#kpiCard summary{cursor:pointer;font-weight:600;margin:8px 0}#kpiCard ul{padding:0;list-style:none}#kpiCard li{margin-top:5px}
+#kpiCard .gain{color:#006e60;font-weight:600}#kpiCard .loss{color:#a63619;font-weight:600}
+#kpiCsv{width:100%;margin-top:4px;color:#fff;background:#1a3b46}
+#kpiLimit{width:70px;padding:4px}
+#bodyHint{display:block;padding:7px 8px;margin-bottom:7px;background:#e4efef;border-radius:5px}
+@media(max-width:640px){.quick button{padding:6px 3px}#dock .quick{grid-template-columns:1fr 1fr 1fr}#kpiToggle{grid-column:auto;line-height:1.2}#dock .quick button:last-child{grid-column:auto!important}#dockfooter{display:none}}
+
+#kpiCard .verdict{background:#f4f1e7;color:#61461b;font-size:12px;padding:7px;border-radius:4px;margin:6px 0}
+#kpiCard small{display:block;color:#455962;margin:5px 0}
+#rackProbe{display:block;margin-top:8px}
+@media(max-width:640px){
+ body.comparing:not(.closed) #dock{height:72dvh}
+ body.comparing:not(.closed) #plot{height:28dvh}
+ body.comparing:not(.closed) #buttons{display:none}
+ body.comparing:not(.closed) header{display:none}
+ body.comparing #kpiCard{padding:10px 13px}
+}

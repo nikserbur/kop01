@@ -93,6 +93,21 @@ bool wing(double x,double y,double z){
  #endif
  #endif
 }
+#ifdef R9
+constexpr double frontHub=777.5, halfTyre=102.5;
+// Four transverse cuts per crown, through both shell and inner liner.
+// Slot depth is resolved only on the global meshes, not on the 56 mm preview.
+bool crownSlot(double x,double y,double z){
+ if(y<684 || y>802 || z<590)return false;
+ for(int start:{578,655,732,809})if(x>=start&&x<start+46)return true;
+ return false;
+}
+#ifndef RAMP_RISE
+#define RAMP_RISE 93
+#endif
+#else
+constexpr double frontHub=765, halfTyre=103;
+#endif
 bool solid(double x,double y,double z){
  #ifndef NO_WING
  if(wing(x,y,z))return true;
@@ -142,6 +157,12 @@ bool solid(double x,double y,double z){
  if(x>390&&x<840&&y>679&&y<830&&z>560)return false;
  #endif
  #endif
+ #ifdef LONG_CENTER
+ // The last 90 mm are exposed on both faces. Resolve the 6 mm skin
+ // as a one-cell sheet on coarse meshes. Leave the two exits open.
+ if(x>4100&&x<=4190&&y<440)
+   return fabs(z-(148+(x-3510)*.20))<=max(3.,mesh*.501);
+ #endif
  if(x<0||x>4100||extractor(x,y,z)||duct(x,y,z))return false;
  double w=interp(x,{{0,850},{360,880},{1100,880},{1300,778},{2785,752},{2795,1000},{2870,998},{3060,995},{3380,995},{3750,970},{4050,861}});
  double top=interp(x,{{0,574},{358,676},{672,729},{1110,749},{2220,752},{3060,774},{3750,750},{4010,760},{4100,800}});
@@ -152,7 +173,11 @@ bool solid(double x,double y,double z){
  #ifdef FILLETS
  // Continuous cowl to the tangent of the screen and twin sill ramps
  // ending beneath the cooler mouth. Neither closes an aperture.
+ #ifndef R9
  if(x>=638&&x<=1160&&y<590&&z>=714&&z<=interp(x,{{638,723},{740,744},{850,776},{950,814},{1050,856},{1160,871}}))return true;
+ #else
+ if(crownSlot(x,y,z))return false;
+ #endif
  #ifdef UNDERCUT
  // Separate trial. A short lower lip lets air escape under the leading
  // edge and into the wheel relief. Leave the cooler core and duct intact.
@@ -167,8 +192,14 @@ bool solid(double x,double y,double z){
  // additional fairing outside the shoulders or across the diffuser ports.
  if(x>=2330 && x<=4050 && y<620 && z>=729 && z<=1155-(x-2330)*365./1720)return true;
  #endif
- if((fabs(y-765)<103&&hypot(x-700,z-293)<293)||(fabs(y-855)<127.5&&hypot(x-3380,z-293)<293))return true;
- #if defined(R5) || defined(R43)
+ if((fabs(y-frontHub)<halfTyre&&hypot(x-700,z-293)<293)||(fabs(y-855)<127.5&&hypot(x-3380,z-293)<293))return true;
+ #ifdef R9
+ // Only the central tray rises. Keep the cooler ducts isolated above it.
+ #ifdef LONG_CENTER
+ if(y<440 && z<145+max(x-3510.,0.)*.20)return false;
+ #endif
+ if(z<145+(y<=657?clamp(x-3510.,0.,530.)*RAMP_RISE/530:0))return false;
+ #elif defined(R5) || defined(R43)
  if(z<145+max(0.,x-3510)*90/530)return false;
  #else
  if(z<145+max(0.,x-3510)*66/530)return false;
@@ -195,6 +226,14 @@ bool solid(double x,double y,double z){
  #if !defined(R5) && !defined(R43)
  if(x>1280&&x<2795)w=interp(x,{{1280,779},{1800,779},{2220,770},{2480,729},{2730,728},{2795,747}});
  if(x>2795&&x<3910)top=max(top,interp(x,{{2795,755},{2960,772},{3120,812},{3300,865},{3450,865},{3560,846},{3650,793},{3750,755}}));
+ #endif
+ #ifdef R9
+ if(x>=358&&x<950){
+   double verge=clamp((y-564)/100.,0.,1.);
+   double bonnet=interp(x,{{358,671},{672,723},{950,744}});
+   double shoulder=interp(x,{{358,685},{672,735},{950,742}});
+   top=bonnet+(shoulder-bonnet)*verge;
+ }
  #endif
  if(y<w&&z<=top)return true;
  #if !defined(R5) && !defined(R43)
@@ -314,7 +353,7 @@ int main(int argc,char** argv){
    float move=0;
    #ifdef SPIN
    double t=X<2000?700:3380,Y=(j+.5-cy[q])*dx;
-   if(fabs(Y-(t==700?765:855))<(t==700?103:127.5)&&hypot(X-t-.5*cx[q]*dx,Z-293-.5*cz[q]*dx)<293){
+   if(fabs(Y-(t==700?frontHub:855))<(t==700?halfTyre:127.5)&&hypot(X-t-.5*cx[q]*dx,Z-293-.5*cz[q]*dx)<293){
     move=6*weight(q)*U*((293-Z)*cx[q]+(X-t)*cz[q])/293.;
     if(spin[i]<0){spin[i]=roll.size();roll.push_back({});}
     roll[spin[i]].f[q]=move;

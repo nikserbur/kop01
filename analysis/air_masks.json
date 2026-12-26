@@ -66,5 +66,33 @@
   "fan6_45": {
     "occupied": 26804,
     "mismatch": 0
+  },
+  "road8_32": {
+    "occupied": 75526,
+    "mismatch": 0
+  },
+  "road8_30": {
+    "occupied": 93309,
+    "mismatch": 0
+  },
+  "road8_28": {
+    "occupied": 115448,
+    "mismatch": 0
+  },
+  "fan8_32": {
+    "occupied": 75526,
+    "mismatch": 0
+  },
+  "short8_32": {
+    "occupied": 74873,
+    "mismatch": 0
+  },
+  "short8_30": {
+    "occupied": 92614,
+    "mismatch": 0
+  },
+  "short8_28": {
+    "occupied": 114768,
+    "mismatch": 0
   }
 }

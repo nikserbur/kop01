@@ -1,7 +1,7 @@
 [
   {
     "parts": [
-      "lip",
+      "ventedCover0",
       "foilbase-1"
     ],
     "gap_mm": 0.0,
@@ -28,6 +28,141 @@
   },
   {
     "parts": [
+      "side_rail-10",
+      "foilBacking-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "ventedCover0",
+      "side_rail-10"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilend-1",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut-1_3540",
+      "foilBacking-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut-1_3540",
+      "foilFootBolt-1_3540"
+    ],
+    "gap_mm": 0.25,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbase-1",
+      "foilFootBolt-1_3540"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3540",
+      "ventedCover0"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3540",
+      "side_rail-10"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3540",
+      "foilBacking-1"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilNut-1_3740",
+      "foilBacking-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut-1_3740",
+      "foilFootBolt-1_3740"
+    ],
+    "gap_mm": 0.25,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbase-1",
+      "foilFootBolt-1_3740"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3740",
+      "ventedCover0"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3740",
+      "side_rail-10"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt-1_3740",
+      "foilBacking-1"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
       "foilSaddle-1",
       "aerofoil"
     ],
@@ -40,7 +175,7 @@
       "foilstand-1",
       "aerofoil"
     ],
-    "gap_mm": 7.8113,
+    "gap_mm": 7.8306,
     "overlap_mm3": 0.0,
     "expected_contact": false
   },
@@ -64,6 +199,42 @@
   },
   {
     "parts": [
+      "foilbolt-1_3969.2338095649598_-16",
+      "foilSaddle-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_3969.2338095649598_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_3969.2338095649598_-16",
+      "foilbolt-1_3969.2338095649598_-16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt-1_3969.2338095649598_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
       "foilbolt-1_3969.2338095649598_16",
       "foilstand-1"
     ],
@@ -73,7 +244,43 @@
   },
   {
     "parts": [
-      "foilbolt-1_4029.535499323177_-16",
+      "foilbolt-1_3969.2338095649598_16",
+      "foilSaddle-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_3969.2338095649598_16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_3969.2338095649598_16",
+      "foilbolt-1_3969.2338095649598_16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt-1_3969.2338095649598_16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt-1_4008.7855484774195_-16",
       "foilstand-1"
     ],
     "gap_mm": 5.0,
@@ -82,7 +289,43 @@
   },
   {
     "parts": [
-      "foilbolt-1_4029.535499323177_16",
+      "foilbolt-1_4008.7855484774195_-16",
+      "foilSaddle-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_4008.7855484774195_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_4008.7855484774195_-16",
+      "foilbolt-1_4008.7855484774195_-16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt-1_4008.7855484774195_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt-1_4008.7855484774195_16",
       "foilstand-1"
     ],
     "gap_mm": 5.0,
@@ -91,7 +334,43 @@
   },
   {
     "parts": [
-      "lip",
+      "foilbolt-1_4008.7855484774195_16",
+      "foilSaddle-1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_4008.7855484774195_16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert-1_4008.7855484774195_16",
+      "foilbolt-1_4008.7855484774195_16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt-1_4008.7855484774195_16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "ventedCover0",
       "foilbase1"
     ],
     "gap_mm": 0.0,
@@ -118,6 +397,141 @@
   },
   {
     "parts": [
+      "side_rail10",
+      "foilBacking1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "ventedCover0",
+      "side_rail10"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilend1",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut1_3540",
+      "foilBacking1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut1_3540",
+      "foilFootBolt1_3540"
+    ],
+    "gap_mm": 0.25,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbase1",
+      "foilFootBolt1_3540"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3540",
+      "ventedCover0"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3540",
+      "side_rail10"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3540",
+      "foilBacking1"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilNut1_3740",
+      "foilBacking1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilNut1_3740",
+      "foilFootBolt1_3740"
+    ],
+    "gap_mm": 0.25,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbase1",
+      "foilFootBolt1_3740"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3740",
+      "ventedCover0"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3740",
+      "side_rail10"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilFootBolt1_3740",
+      "foilBacking1"
+    ],
+    "gap_mm": 0.4,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
       "foilSaddle1",
       "aerofoil"
     ],
@@ -130,7 +544,7 @@
       "foilstand1",
       "aerofoil"
     ],
-    "gap_mm": 7.8113,
+    "gap_mm": 7.8306,
     "overlap_mm3": 0.0,
     "expected_contact": false
   },
@@ -154,6 +568,42 @@
   },
   {
     "parts": [
+      "foilbolt1_3969.2338095649598_-16",
+      "foilSaddle1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_3969.2338095649598_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_3969.2338095649598_-16",
+      "foilbolt1_3969.2338095649598_-16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt1_3969.2338095649598_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
       "foilbolt1_3969.2338095649598_16",
       "foilstand1"
     ],
@@ -163,7 +613,43 @@
   },
   {
     "parts": [
-      "foilbolt1_4029.535499323177_-16",
+      "foilbolt1_3969.2338095649598_16",
+      "foilSaddle1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_3969.2338095649598_16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_3969.2338095649598_16",
+      "foilbolt1_3969.2338095649598_16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt1_3969.2338095649598_16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_4008.7855484774195_-16",
       "foilstand1"
     ],
     "gap_mm": 5.0,
@@ -172,10 +658,82 @@
   },
   {
     "parts": [
-      "foilbolt1_4029.535499323177_16",
+      "foilbolt1_4008.7855484774195_-16",
+      "foilSaddle1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_4008.7855484774195_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_4008.7855484774195_-16",
+      "foilbolt1_4008.7855484774195_-16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt1_4008.7855484774195_-16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_4008.7855484774195_16",
       "foilstand1"
     ],
     "gap_mm": 5.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": false
+  },
+  {
+    "parts": [
+      "foilbolt1_4008.7855484774195_16",
+      "foilSaddle1"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_4008.7855484774195_16",
+      "aerofoil"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilInsert1_4008.7855484774195_16",
+      "foilbolt1_4008.7855484774195_16"
+    ],
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0,
+    "expected_contact": true
+  },
+  {
+    "parts": [
+      "foilbolt1_4008.7855484774195_16",
+      "aerofoil"
+    ],
+    "gap_mm": 2.0,
     "overlap_mm3": 0.0,
     "expected_contact": false
   },

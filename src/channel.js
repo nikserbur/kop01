@@ -1,4 +1,5 @@
 // One-dimensional section-average transport, using CAD stations and the pressure samples from the solver.
+const sectionAudit=/*SECTION_AUDIT*/;
 const ductStations=/*DUCT*/,ductTests=/*PORTS*/,ductView=new T.Group();
 scene.add(ductView);ductView.visible=false;
 const channelButton=makeBtn($('dock').querySelector('.quick'),'Радиаторы → диффузор',()=>{tabTo(2);jump(24)});
@@ -13,7 +14,8 @@ $('dyn').insertAdjacentHTML('beforeend',`<div id="channelUI" hidden>
 <div class="tools"><button id="ductPause">Пауза</button><button id="ductRotate">Оба канала</button></div>
 <label>Масштаб времени<select id="ductTime"><option value="0.1">× 0,1 · замедлить</option><option selected value="1">× 1 · расчётное время</option><option value="10">× 10</option><option value="100">× 100</option></select></label>
 <small>Схема переноса. Точки идут по расчётным средним скоростям сечений. Их путь ограничен стенками канала. Бирюзовый обозначает подвод, оранжевый — участок после ядра. Цвет не измеряет температуру.</small>
-<div id="fanTest"></div><details open><summary>Проверка по трём сечениям</summary><div id="ductAudit"></div></details>
+<button id="fanFlow">Через радиатор с вентиляторами</button><div id="fanTest"></div><details open><summary>Обратный поток · 100 км/ч</summary>
+<select id="auditGrid" aria-label="Режим сечения"></select><div id="signedFlow"></div></details><details open><summary>Проверка по трём сечениям</summary><div id="ductAudit"></div></details>
 <details><summary>Модель и ограничения</summary><p>Для борта потери равны ½ρQ² Σ(K/A²). Вход 0,45, ядро 4, повороты 2,4, выход 1. В поворотах берётся наименьшее сечение поперёк оси. Трение Дарси 0,025. Напор вентилятора падает по параболе до нуля при свободном расходе. Условные параметры, без кривых конкретных деталей. Ползунок вентилятора меняет только 1D. Отдельная проверка в 3D моделирует равномерный напор по всему сечению за ядром.</p><p>Тёплый воздух выходит над рампой в след. Выигрыш диффузора не измерен. Расчёт 3D использует гладкую оболочку без мелких креплений и выемок.</p></details>
 </div>`);
 const ductOld=new Map(),ductFog=new T.MeshBasicMaterial({color:0x14829a,transparent:true,opacity:.115,side:T.DoubleSide,depthWrite:false}),ductCore=new T.MeshStandardMaterial({color:0x346071,transparent:true,opacity:.37,side:T.DoubleSide,depthWrite:false});
@@ -95,7 +97,7 @@ function coolingEstimate(dp,K,fan,free=.85){
 function ductSettings(){
  const lbm=$('ductSource').selectedIndex===1,v=+$('ductSpeed').value,fan=lbm?0:+$('fanPa').value;
  const test=ductTests[ductTests.length-1],dp=test.dp*.6125*(v/3.6)**2;
- const estimate=coolingEstimate(dp,4,fan,Math.max(.05,+$('fanFree').value)),fine=forces.road7.at(-1);
+ const estimate=coolingEstimate(dp,4,fan,Math.max(.05,+$('fanFree').value)),fine=forces.road8.find(r=>r.dx===32);
  ductRate=lbm?fine.core*v/200:estimate.total/2;
  const format=(x,n=2)=>x.toLocaleString('ru',{minimumFractionDigits:n,maximumFractionDigits:n});
  const row=(name,val)=>'<div class="loadRow"><span>'+name+'</span><strong>'+val+'</strong></div>';
@@ -106,10 +108,24 @@ function ductSettings(){
  row('Скорость в ядре',format(ductRate/.112712,lbm?4:2)+' м/с')+row('На выходе',format(ductRate/crossArea(route.at(-1)),lbm?4:2)+' м/с')+
  row('При ΔT воздуха 30 °C',format(Math.max(total,0)*1.225*1.005*30,1)+' кВт')+
  '<small>Для 60 кВт нужно около 1,625 м³/с. '+(total<1.625?'Расход ниже цели.':'Нужна тепловая проверка.')+' Оценка по теплоёмкости воздуха.</small>';
- const trial=forces.fan7?.[0],base=forces.road7[0];
- $('fanTest').innerHTML=trial?'<details><summary>Вентилятор · 3D при 100 км/ч</summary>'+row('Выкл. · 45 мм',format(base.core,3)+' м³/с')+row('Вкл. · 45 мм',format(trial.core,3)+' м³/с')+row('Через сопла',format(trial.exit,3)+' м³/с')+row('При ΔT 30 °C',format(trial.core*1.225*1.005*30,1)+' кВт')+'<small>Отдельный прогон с кожухом. Условные 250 Па при нулевом расходе и 0,55 м³/с на борт при свободном выходе. Не паспорт вентилятора. Карта траекторий показывает пассивный случай.</small></details>':'';
- $('ductAudit').innerHTML='<p>Два борта, расход 3D в л/с при движении дороги</p><div class="gridTest" style="grid-template-columns:repeat(4,1fr)"><b>мм</b><b>Ядра</b><b>Арки</b><b>Выход</b>'+forces.road7.map(t=>'<span>'+t.dx+'</span>'+['core','arch','exit'].map(k=>'<span>'+format(t[k]*v*10,1)+'</span>').join('')).join('')+'</div><small>Поток через грани сетки. Расход существенно меняется от сетки к сетке. Разброс сечений на 32 мм '+format(fine.spread_pct,1)+' %. Сопло одного борта 529 см². Самое узкое сечение по нормали около '+format(estimate.minimum*1e4,0)+' см².</small>'
+ const trial=forces.fan8?.[0],base=fine;
+ $('fanTest').innerHTML=trial?'<details><summary>Вентилятор · 3D при 100 км/ч</summary>'+row('Выкл. · 32 мм',format(base.core,3)+' м³/с')+row('Вкл. · 32 мм',format(trial.core,3)+' м³/с')+row('Через сопла',format(trial.exit,3)+' м³/с')+row('При ΔT 30 °C',format(trial.core*1.225*1.005*30,1)+' кВт')+'<small>Отдельный прогон с кожухом. Условные 250 Па при нулевом расходе и 0,55 м³/с на борт при свободном выходе. Не паспорт вентилятора. Карта траекторий показывает пассивный случай.</small></details>':'';
+ $('ductAudit').innerHTML='<p>Два борта, расход 3D в л/с при движении дороги</p><div class="gridTest" style="grid-template-columns:repeat(4,1fr)"><b>мм</b><b>Ядра</b><b>Арки</b><b>Выход</b>'+forces.road8.map(t=>'<span>'+t.dx+'</span>'+['core','arch','exit'].map(k=>'<span>'+format(t[k]*v*10,1)+'</span>').join('')).join('')+'</div><small>Поток через грани сетки. Разброс сечений на 32 мм '+format(fine.spread_pct,1)+' %. Сопло одного борта 529 см². Самое узкое сечение по нормали около '+format(estimate.minimum*1e4,0)+' см².</small>'
 }
+$('fanFlow').onclick=()=>{
+ $('windVariant').value='fan8';$('windMode').selectedIndex=1;$('flowSeed').selectedIndex=1;$('airEngine').selectedIndex=0;$('quickFlow').click()
+};
+function reportSections(){
+ const which=$('auditGrid').value,table=sectionAudit[which],names=['Вход','Ядро','За ядром','Подъём','Арка','Спуск','Поворот','Сопло'];
+ const cells=table.map((r,j)=>[names[j],Math.round(r.forward_m3s*1000),Math.round(r.backward_m3s*1000),r.reverse_area_pct.toFixed(1).replace('.',',')+' %'].map((v,k)=>'<span style="'+(j===1?'background:#e2f2ef;font-weight:650;':'')+(k===3&&r.reverse_area_pct>10?'color:#b2481b':'')+'">'+v+'</span>').join('')).join('');
+ $('signedFlow').innerHTML='<div class="gridTest auditGrid"><b>Срез</b><b>→</b><b>←</b><b>Назад</b>'+cells+'</div><small>Потоки в л/с через оба борта. → к корме, ← к носу. Последняя колонка показывает долю сечения с обратной скоростью. Считаем по центрам ячеек. Анимация сглаживает возвратные зоны.</small>'
+}
+for(const key of Object.keys(sectionAudit)){
+ const [type,dx]=key.split('_');
+ $('auditGrid').add(new Option(({road8:'R8',fan8:'R8 · вентиляторы',short8:'Короткий профиль'})[type]+' · '+dx+' мм',key))
+}
+$('auditGrid').onchange=reportSections;
+reportSections();
 function ductCamera(){
  for(let [o,m] of ductOld){o.material=m;o.visible=true}ductOld.clear();
  ducts[1].g.visible=ductBoth;

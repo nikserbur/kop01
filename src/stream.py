@@ -49,7 +49,7 @@ def field(dx):
  if dx!=32:return tests
  planes=slices(dx,X,Y,speed,a,b)
  comparison={}
- for name,folder in zip(('road6','long6','cut7'),sys.argv[2:],strict=True):
+ for name,folder in zip(('road6','long6','road7','cut7'),sys.argv[2:],strict=True):
   with open(Path(folder)/'field32.bin','rb') as raw:
    assert tuple(np.fromfile(raw,'i4',3))==(nx,ny,nz)
    other=np.fromfile(raw,'f4',N*4).reshape(a.shape)
@@ -115,6 +115,6 @@ def field(dx):
  (root/'flow/lines.json').write_text(json.dumps(lines,separators=(',',':')))
  return tests
 if __name__=='__main__':
- results=[field(d) for d in [45,36,32] if (Path(sys.argv[1])/f"field{d}.bin").exists()]
+ results=[field(d) for d in [28,30,32] if (Path(sys.argv[1])/f"field{d}.bin").exists()]
  print(results)
  (out/'aero.json').write_text(json.dumps(results,indent=2))

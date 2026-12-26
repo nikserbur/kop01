@@ -1,4 +1,4 @@
-"""Numerical checks and evidence for R7. Forces positive down at 100 km/h."""
+"""Numerical checks and evidence for R8. Forces positive down at 100 km/h."""
 import sys,json
 from pathlib import Path
 import numpy as np
@@ -47,13 +47,13 @@ def report(folder,dx):
 
 def run(directory):
  groups={}
- for design in ('road6','slip6','reference5','fan6','long6','road7','slip7','fan7','lower7','cut7'):
+ for design in ('road6','slip6','reference5','fan6','long6','road7','slip7','fan7','lower7','cut7','road8','fan8','short8'):
   folder=directory/design
-  rows=[report(folder,h) for h in (45,36,32) if (folder/f'field{h}.bin').is_file()]
+  rows=[report(folder,h) for h in (45,36,32,30,28) if (folder/f'field{h}.bin').is_file()]
   if not rows:continue
   for r in rows:
    print(design,r['dx'],'wall F/R',round(r['front']),round(r['rear']),'pressure',round(r['pressure']['front']),round(r['pressure']['rear']),'drift',np.round(r['window_delta'][:2]),'flow',np.round([r[k] for k in ('core','arch','exit','spread_pct')],4))
-   if design in ('road6','long6','road7'):
+   if design in ('road6','long6','road7','road8','fan8'):
     assert min(r['core'],r['arch'],r['exit'])>0 and r['drag']>0
    with open(out/f"{design}_{r['dx']}.csv",'w') as f:
     src=(folder/f"field{r['dx']}.bin.csv").read_text()

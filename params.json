@@ -73,9 +73,11 @@
   "body_length": 4100,
   "splitter_start": null,
   "foil_end": 4200,
-  "track_chin_clearance": 98,
+  "track_chin_clearance": 96,
   "bumper_start": -305,
   "roof_break_x": 2330,
   "tail_transition_x": 4050,
-  "tail_deck_z": 790
+  "tail_deck_z": 790,
+  "foil_root_y": 543,
+  "foil_raise": 60
 }

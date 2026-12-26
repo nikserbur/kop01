@@ -36,6 +36,7 @@ function outerSkin(emit){
    if(v<.62){let t=(v-.38)/.24*Math.PI/2;return [x,s*(y-r+r*Math.sin(t)),z-r+r*Math.cos(t)+2.72*(1-Math.sin(t))]}
    let q=(v-.62)/.38,bottom=Math.abs(x-X)<342?290+Math.sqrt(342**2-(x-X)**2):166;
    if(!rear&&x>=X+342)bottom=290;
+   if(rear&&x<3015)bottom=221-55*Math.min(1,Math.max(0,(x-2945)/70));
    if(rear&&x>X+343)bottom=176+Math.max(0,(x-3730)*.62);
    let zSide=z-r+(bottom-z+r)*q;
    let flare=Math.max(0,Math.min(1,(zSide-160)/215));
@@ -155,18 +156,22 @@ function outerSkin(emit){
     return [(name==='cheek'?-124+u*144:-76+u*98)-bend*Math.sin(u*Math.PI),s*y,z+v*10];
    });
   }
-  // One rounded bumper shell, including its return. No separate splitter.
-  patch('bumper'+s,'paint',60,72,(u,v)=>{
-   const y=854*u,xi=[[0,244],[-44,201],[-105,184],[-225,177],[-284,167],[-305,143],[-305,128],[-269,108],[-232,98],[-175,98],[-70,123],[0,145]];
-   const t=v*(xi.length-1),k=Math.min(xi.length-2,Math.floor(t)),f=t-k;
-   const val=j=>xi[k][j]*(1-f)+xi[k+1][j]*f;
-   const x=val(0)*(1-Math.max(0,y-650)*.24/305);
-   return [x,s*y,val(1)]
+  // The return shares its top and lower stations with the CAD shell.
+  const up=[[-305,166],[-290,183],[-250,191],[-184,196],[-108,210],[-38,239],[0,265]];
+  const low=[[-305,166],[-293,144],[-260,124],[-201,105],[-139,96],[-35,96],[0,97.346]];
+  const start=y=>-305+.42*Math.max(0,y-645);
+  for(const [name,profile] of [['bumper',up],['return',low]])
+   patch(name+s,'black',96,60,(u,v)=>{
+    const y=854*u,x=start(y)*(1-v*v);
+    return [x,s*y,sample(profile,x)];
+   });
+  patch('bumperEnd'+s,'black',60,6,(u,v)=>{
+   const x=start(854)*(1-u*u);
+   return [x,854*s,(1-v)*sample(low,x)+v*sample(up,x)];
   });
-  patch('bumperEnd'+s,'paint',30,7,(u,v)=>{
-   const x=-305*u,lo=sample([[-305,128],[-269,108],[-232,98],[-175,98],[-70,123],[0,145]],x),hi=sample([[-305,143],[-284,167],[-225,177],[-105,184],[-44,201],[0,244]],x);
-   return [x*(1-204*.24/305),854*s,lo+v*(hi-lo)];
+  patch('bumperCorner'+s,'black',60,8,(u,v)=>{
+   const y=645+209*u*u,x=start(y);
+   return [x,s*y,(1-v)*sample(low,x)+v*sample(up,x)];
   });
  }
-
 }

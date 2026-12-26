@@ -1,5 +1,5 @@
 const specs=/*STEER*/,groupDefs=[
- ['panels','Панели кузова'],['hvac','Печка и обдув'],['glazing','Опоры стёкол'],['wheelair','Каналы колёс и щитки'],['lid','Крышка с жалюзи'],['extractor','Канал капота'],['glass','Остекление'],['fixtures','Крепёж панелей'],['lighting','Оптика'],['wheels','Колёса'],['cabin','Салон'],['floor','Пол и перегородки'],['tunnel','Центральный тоннель'],['drive','Силовой агрегат'],['cooling','Радиаторы'],['tank injection','Топливный модуль'],['pipes','Магистрали'],['clips','Хомуты'],['battery','Аккумулятор'],['steering','Рулевая рейка'],['links','Подвеска'],['supports','Опоры'],['frame rear','Рама'],['fit','Шаблоны посадки']];
+ ['panels','Панели кузова'],['hvac','Печка и обдув'],['glazing','Опоры стёкол'],['wheelair','Каналы колёс и щитки'],['lid','Крышка и крыло'],['extractor','Канал капота'],['glass','Остекление'],['fixtures','Крепёж панелей'],['lighting','Оптика'],['wheels','Колёса'],['cabin','Салон'],['floor','Пол и перегородки'],['tunnel','Центральный тоннель'],['drive','Силовой агрегат'],['cooling','Радиаторы'],['tank injection','Топливный модуль'],['pipes','Магистрали'],['clips','Хомуты'],['battery','Аккумулятор'],['steering','Рулевая рейка'],['links','Подвеска'],['supports','Опоры'],['frame rear','Рама'],['fit','Шаблоны посадки']];
 const panel=$('dock'),tree=$('tree'),nativeLook=$('surface'),dyn=$('dyn'),btns=$('buttons');
 $('slot').appendChild(document.querySelector('section'));document.body.appendChild(btns);
 document.querySelector('section p').hidden=true;
@@ -35,7 +35,7 @@ function perspective(){
 }
 function portrait(back=false){
  perspective();cabinet();cam.fov=2*Math.atan(Math.max(1730/(7410*cam.aspect),903/7410))*180/Math.PI;cam.updateProjectionMatrix();
- ctl.target.set(back?2220:1785,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1590:1490));ctl.update();draw()
+ ctl.target.set(back?2220:1785,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1670:1110));ctl.update();draw()
 }
 $('top').onclick=()=>cameraPlane(2);$('side').onclick=()=>cameraPlane(0);$('reset').onclick=()=>{perspective();mode===0?portrait():mode===9?paintFlow():mode===23?axleView():mode===24?ductCamera():reset()};
 makeBtn(btns,'Спереди',()=>cameraPlane(1));makeBtn(btns,'Сзади',()=>portrait(true));
@@ -57,8 +57,13 @@ const axleArrows=[0,1].map(()=>{
 function axleView(){perspective();pose(3500,-7060,1640,[2190,0,739]);draw()}
 $('wingView').onclick=()=>{perspective();pose(2220,-2860,929,[3760,0,699])};
 $('axleView').onclick=axleView;
-$('quickForce').onclick=()=>{if(mode===9)$('forceSpeed').value=$('inputSpeed').value;tabTo(2);jump(23)};
+$('quickForce').onclick=()=>{if(mode===9){
+  $('forceSpeed').value=$('inputSpeed').value;
+  const short=($('scalar').value==='detail'&&$('patchZone').value==='short')||($('scalar').value==='live'&&$('airEngine').selectedIndex===0&&$('windVariant').value==='short8');
+  $('roadMode').value=short?'short8':'road8';
+ }tabTo(2);jump(23)};
 $('quickFlow').onclick=()=>{if(mode===23){$('inputSpeed').value=Math.min(160,Math.max(40,Math.round($('forceSpeed').value/10)*10));$('vLive').textContent=$('inputSpeed').value}
+ if(mode===23){$('windVariant').value=$('roadMode').value==='short8'?'short8':'road8';if($('windVariant').value==='short8')$('airEngine').selectedIndex=0}
  $('scalar').value='live';tabTo(2);jump(9)};
 const menuSets=[[],[0,1,2,20,21,22,17,18,19,10,12,13,14,7,5,6,11,4,3],[15,16,8,9,23]];
 function tabTo(n){
@@ -79,7 +84,7 @@ for(let [names,label] of groupDefs){
  tree.appendChild(div);groupInputs.push([keys,cb])
 }
 function sideCorner(){
- if(mode!==0)jump(0);perspective();pose(-1240,-2490,420,[2380,-690,715]);
+ $('mountTools').hidden=true;if(mode!==0)jump(0);perspective();pose(-1240,-2490,420,[2380,-690,715]);
 }
 $('aftView').onclick=sideCorner;
 $('aftWind').onclick=()=>{$('flowSeed').selectedIndex=6;$('windMode').selectedIndex=1;$('quickFlow').click()};
@@ -104,7 +109,7 @@ function sync(){
   if(obj.position.x===700||obj.position.x===3380)obj.visible=parts.wheels.visible;
  }
  const alpha=1-Number($('opacity').value)/100;
- for(let gr of [parts.panels,styled,bodyTrim])gr.traverse(o=>{if(!o.isMesh||o.material===metal||o.material===softBlack||o.material===chrome)return;
+ for(let gr of [parts.panels,parts.lid,styled,bodyTrim])gr.traverse(o=>{if(!o.isMesh||o.material===metal||o.material===softBlack||o.material===chrome)return;
   if(!o.userData.finish){o.material=o.material.clone();o.userData.finish=[o.material.opacity,o.material.transparent]}
   o.material.opacity=o.userData.finish[0]*alpha;o.material.transparent=alpha<1||o.userData.finish[1];o.material.depthWrite=alpha===1
  });
@@ -181,12 +186,14 @@ function highlightFrame(on){
 }
 $('slot').insertAdjacentHTML('beforeend','<div id="fitWarn" hidden>От пола до верха дуги 986,5 мм. До ориентира FIA 259 §16.4 не хватает 33,5 мм. Класс не утверждён.</div>');
 function display(i){
+ $('mountTools').hidden=true;
  channelScreen(i);
+ if(i!==23&&i!==9)swapChin(false);
  $('fitWarn').hidden=![3,5].includes(i);
- $('quickForce').classList.toggle('active',i===23);$('quickFlow').classList.toggle('active',i===9&&$('scalar').value!=='study');$('study').classList.toggle('active',i===9&&$('scalar').value==='study');
+ $('quickForce').classList.toggle('active',i===23);$('fineGrid').classList.toggle('active',i===9&&$('scalar').value==='detail');$('quickFlow').classList.toggle('active',i===9&&!['study','detail'].includes($('scalar').value));$('study').classList.toggle('active',i===9&&$('scalar').value==='study');
  $('pressureUI').hidden=i!==23;
  for(let arrow of axleArrows)arrow.visible=false;
- for(let o of parts.panels.children)if(/^(aerofoil|foil)/.test(o.name))o.visible=true;
+ for(let o of parts.lid.children)if(/^(aerofoil|foil)/.test(o.name))o.visible=true;
  if(i===23){axleView();forceResults()}
  highlightFrame(false);review.hidden=![0,5,6].includes(i);
  $('bayView').hidden=i!==0;
@@ -237,7 +244,7 @@ function profileScale(camera){
  dim(2330,4200,1500,1177,'Корма · 1 870');
  dim(700,3380,-276,0,'База · 2 680');
  dim(-305,4200,-539,-35,'Длина с крылом · 4 505 мм',true);
- const [x,y]=at(4430,0),Y=at(4430,1175)[1];
- result+=line(x,y,x,Y)+line(x-4,y,x+4,y)+line(x-4,Y,x+4,Y)+textAt(x,Y-8,'1 175');
+ const [x,y]=at(4430,0),Y=at(4430,1254)[1];
+ result+=line(x,y,x,Y)+line(x-4,y,x+4,y)+line(x-4,Y,x+4,Y)+textAt(x,Y-8,'1 254');
  profile.innerHTML=result
 }

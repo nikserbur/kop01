@@ -20,6 +20,11 @@ section{position:static;max-width:none;line-height:1.45}section p,aside p{displa
 #windUI,#pressureUI{border-top:1px solid #cfdbdf;padding:11px 0;margin-top:8px}#forceRes,#liveStats,#airread{font-weight:bold;background:#e6eeef;color:#075e69;padding:8px 7px;line-height:1.55;border-radius:4px;margin:6px 0}#windUI button{margin:5px 0}
 .quick{display:grid;grid-template-columns:1.28fr 1fr;gap:4px;padding:8px 10px 0}
 .quick button{padding:10px 2px;font-size:12px;color:#0b6868;background:#e6f3f1;border:1px solid #c8e1de;font-weight:650}
+.gridTest.auditGrid{grid-template-columns:1.55fr .92fr .88fr 1.24fr;gap:0;line-height:1.7;font-size:12px}
+#signedFlow .gridTest>*,#signedFlow .gridTest>b{padding:1px 3px;text-align:right}
+#signedFlow .gridTest>*:nth-child(4n+1){text-align:left}
+#mountTools{background:#edf3f5;border-radius:6px;padding:8px;margin-bottom:10px}
+#mountTools small{line-height:1.45}
 .quick button.active{background:#086a69;color:white;border-color:#086a69}
 #pressureUI{margin-top:0;padding:5px 0;font-size:13px;border:0}
 #pressureUI label{font-weight:500;letter-spacing:0;font-size:14px}

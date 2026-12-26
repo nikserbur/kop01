@@ -47,12 +47,16 @@ def chassis():
  # Rounded return integrated in the lower bumper, independent of the side skirts.
  base=pr([(x,y,145) for x,y in [(2,-870),(288,-870),(288,-584),(2,-584),(2,584),(288,584),(288,870),(2,870),(0,870),(0,-870)]],(0,0,15))
  add('floor','apron',base,bk)
- shape=[(-305,128),(-269,108),(-232,98),(-175,98),(-70,123),(0,145),(0,244),(-44,201),(-105,184),(-225,177),(-284,167),(-305,143)]
- footprint=pr([(x,y,0) for x,y in [(-305,-650),(-256,-854),(0,-854),(0,854),(-256,854),(-305,650)]],(0,0,300))
+ # The chin returns into an inclined undertray. The floor above remains flat.
+ shape=[(-305,166),(-293,144),(-260,124),(-201,105),(-139,96),(-35,96),(0,97.346),(0,265),(-38,239),(-108,210),(-184,196),(-250,191),(-290,183)]
+ footprint=pr([(x,y,0) for x,y in [(-305,-645),(-217.22,-854),(0,-854),(0,854),(-217.22,854),(-305,645)]],(0,0,300))
  chin=panel(shape,-854,854).intersect(footprint)
- cavity=panel([(-299,131),(-267,112),(-232,102),(-175,102),(-72,127),(-4,148),(-4,234),(-42,205),(-105,180),(-224,173),(-282,163),(-299,141)],-850,850)
- cavity=cavity.intersect(pr([(x,y,0) for x,y in [(-301,-650),(-252,-850),(0,-850),(0,850),(-252,850),(-301,650)]],(0,0,300)))
+ cavity=panel([(-299,166),(-289,147),(-256,127),(-200,109),(-139,100),(-35,100),(-4,101),(-4,257),(-36,235),(-106,206),(-184,192),(-249,187),(-287,179)],-850,850)
+ cavity=cavity.intersect(pr([(x,y,0) for x,y in [(-301,-644),(-213,-850),(0,-850),(0,850),(-213,850),(-301,644)]],(0,0,300)))
  add('panels','chin',chin.cut(cavity),red)
+ add('floor','throatTray',panel([(0,97.346),(43,99),(155,113),(300,133),(398,145),(365,145),(300,137),(155,117),(43,103),(0,101.346)],-854,854),bk)
+ for sg in (-1,1):
+  add('floor','throatEdge'+str(sg),panel([(0,101.346),(43,103),(155,117),(300,137),(365,145),(0,145)],sg*852-2,sg*852+2),bk)
  for sg in (-1,1):
   add('fixtures','apron_flange'+str(sg),panel([(0,160),(0,205),(5,205),(5,165),(92,165),(92,160)],min(798*sg,841*sg),max(798*sg,841*sg)),steel)
   add('floor','sideLip'+str(sg),pr([(x,y*sg,f) for x,y in [(1240,730),(1240,819),(1360,865),(2760,865),(2810,835),(2810,730)]],(0,0,7)),bk)
@@ -124,7 +128,7 @@ def cladding():
   def glazing(n,outline):
    add('glass',n+str(s),pr([(x,s*(706-95*(z-749)/386),z) for x,z in outline],(0,-s*5,0)),glass)
   glazing('sideglass',[(950,744),(1595,1135),(2199,1135),(2199,749)])
-  add('panels','outer_scoop'+str(s),rect(2859,993*s,202,82,9,541),red)
+  add('panels','outer_scoop'+str(s),rect(2859,993*s,218,82,9,525),red)
   add('panels','Bpost'+str(s),cyl((2209,s*696,749),(2209,s*602,1133),10),bk)
   def quarter_land(a,b):
    def pt(x,z):return (x,s*(704-95*(z-749)/386),z)
@@ -148,7 +152,7 @@ def cladding():
   add('panels','beltline'+str(s),rect(1760,s*744,720,908,69,13),red)
   add('panels','scoop_return'+str(s),rect(2907,s*986,212,24,6,512),red)
   add('panels','scoop_top'+str(s),plate(2795,750,2865,754,273,9,s*857),red)
-  add('panels','scoop_bottom'+str(s),plate(2795,211,2860,208,273,9,s*857),red)
+  add('panels','scoop_bottom'+str(s),plate(2795,233,2860,227,273,9,s*857),red)
   for xc in [700,3380]:
    top=344;rr=347
    t0=.99 if xc==700 else 0
@@ -213,14 +217,8 @@ def cladding():
   add('panels','screenRamp'+str(no),plate(x,z,x1,z1,1180,4),red)
  for sg in (-1,1):
   add('panels','screenEnd'+str(sg),panel(cowl_pts+[(950,744),(740,728)],590*sg-2,590*sg+2),red)
-  # Sill winglet meets the lower mouth, ahead of the vertical core.
-  rows=[(2220,786,172),(2420,832,188),(2610,922,219),(2793,991,265)]
-  def row(x,w,z):
-   return cq.Wire.makePolygon([V(x,sg*y,h) for y,h in [(779,z),(w,z),(w,z-4),(779,z-4)]],close=True)
-  add('panels','lowerGuide'+str(sg),Solid.makeLoft([row(*r) for r in rows],True),red)
-  def bead(x,w,z):
-   return cq.Wire.makePolygon([V(x,sg*y,h) for y,h in [(w-4,145),(w,145),(w,z-4),(w-4,z-4)]],close=True)
-  add('panels','lowerFence'+str(sg),Solid.makeLoft([bead(*r) for r in rows],True),red)
+  # The lower relief stays open below the intake.
+  add('panels','mouthReturn'+str(sg),plate(2793,246,2990,223,210,4,sg*882),red)
  add('glass','windshield',pr([(950,-706,744),(1595,-611,1135),(1595,611,1135),(950,706,744)],(4,0,-5)),glass)
  add('glass','cowl',plate(940,742,950,744,1412,5),bk)
  add('glass','roof',plate(1595,1135,1690,1175,1222,8),glass)
@@ -233,7 +231,7 @@ def cladding():
   add('panels','rear_skirt'+str(s),pr([(4051,s*y,z) for y,z in [(835,505),(925,506),(819,342),(795,305),(795,455),(0,455),(0,485)]],(-39,0,0)),red)
  add('panels','tailmesh',box(4030,-843,503,15,1686,230),ink)
  add('panels','rain',box(4045,-50,583,20,100,62),'#ff401d')
- # A shallow rebate receives the center runout, leaving the two wing feet outboard.
+ # A shallow rebate receives the center runout behind the removable deck.
  runout=plate(3880,deck_z(3880),4050,790,1240,7)
  lip=plate(3880,755,4100,800,1720,25).cut(runout)
  for sg in (-1,1):
@@ -244,32 +242,64 @@ def cladding():
  # Inverted section above the fixed ducktail. 8 mm fore-aft gap to the removable cover.
  def foil(u,side):
   th=2+27*math.sqrt(4*u*(1-u))*(1.3-.6*u)
-  return (3880+320*u,1090+84*u-82*u*(1-u)+side*th)
+  return (3880+320*u,1090+p["foil_raise"]+84*u-82*u*(1-u)+side*th)
  stations=[(1-math.cos(i*math.pi/48))/2 for i in range(49)]
  section=[foil(u,1) for u in stations]+[foil(u,-1) for u in reversed(stations)]
- add('panels','aerofoil',panel(section,-860,860),bk)
+ blade=panel(section,-860,860)
+ # Floating cover and load spreader on the two longitudinal lid rails.
+ def bez(P):
+  return [tuple(sum(q[k]*math.comb(3,i)*t**i*(1-t)**(3-i) for i,q in enumerate(P)) for k in (0,1)) for t in np.linspace(0,1,25)]
+ # Bore normal to the inclined hatch. Parametric offset is measured in Z
+ # between parallel planes. Use true lengths along the bolt for head and nut.
+ cosine=1/math.hypot(1,roof_slope)
+ def normal(x,y,d):
+  return (x+cosine*roof_slope*d,y,deck_z(x)+cosine*d)
+ def drill(sh,y):
+  for xx in (3540,3740):
+   sh=sh.cut(cyl(normal(xx,y,-39),normal(xx,y,22),4.4))
+  return sh
  for sg in (-1,1):
-  y=734*sg
-  def foot(x):return 755+(x-3880)*45/220
-  shoe=plate(3902,foot(3902)+7,4068,foot(4068)+7,39,7,y)
-  for xx in (3920,4050):
-   shoe=shoe.cut(cyl((xx,y,730),(xx,y,805),3.5))
-  add('panels','foilbase'+str(sg),shoe,steel)
-  # Fold around the nose of the wing. Saddle meets the upper skin only.
-  crown=[foil(u,1) for u in stations[15:26]]
+  y=p['foil_root_y']*sg
+  def foot(x):return deck_z(x)+8
+  shoe=plate(3518,foot(3518),3762,foot(3762),48,8,y)
+  add('lid','foilbase'+str(sg),drill(shoe,y),steel)
+  add('lid','foilBacking'+str(sg),drill(plate(3518,deck_z(3518)-14,3762,deck_z(3762)-14,42,6,y),y),steel)
+  for xx in (3540,3740):
+   top=8*cosine;bottom=-20*cosine
+   at=lambda d: normal(xx,y,d)
+   stud=cyl(at(top-40),at(top),4).fuse(cyl(at(top),at(top+6),7))
+   nut=cyl(at(bottom-6.5),at(bottom),7.3).cut(cyl(at(bottom-7),at(bottom+1),4.25))
+   add('lid',f'foilFootBolt{sg}_{xx}',stud,steel)
+   add('lid',f'foilNut{sg}_{xx}',nut,steel)
+  crown=[foil(u,1) for u in stations[15:24]]
   x0,z0=crown[0];x1,z1=crown[-1]
-  strap=[(3942,foot(3942)+7),(4033,foot(4033)+7),(4009,871),(3866,1011),
-         (3850,1097),(3865,1118),(3890,1124),(x0,z0+8)]
-  strap+=[(x,z+8) for x,z in crown[1:]]
-  strap+=[(x1,1166),(3892,1167),(3846,1161),(3810,1140),(3789,1100),(3801,994),(3935,852)]
-  add('panels','foilstand'+str(sg),panel(strap,y-6,y+6).cut(cyl((3980,y-9,848),(3980,y+9,848),16)),bk)
+  strap=bez([(3562,foot(3562)),(3618,956),(3724,1112),(3782,1167)])
+  strap+=bez([(3782,1167),(3846,1228),(3945,1228),(x1,z1+24)])[1:]
+  strap+=[(x,z+8) for x,z in reversed(crown)]
+  strap+=bez([(x0,z0+8),(3900,1181),(3866,1185),(3824,1135)])[1:]
+  strap+=bez([(3824,1135),(3762,1061),(3738,925),(3717,foot(3717))])[1:]
+  arm=panel(strap,y-6,y+6)
+  add('lid','foilstand'+str(sg),arm,bk)
   saddle=panel(crown+[(x,z+8) for x,z in reversed(crown)],y-25,y+25)
   for xx,zz in [crown[2],crown[-3]]:
    for d in (-16,16):
-    saddle=saddle.cut(cyl((xx,y+d,zz-1),(xx,y+d,zz+11),3.3))
-    add('panels',f'foilbolt{sg}_{xx}_{d}',cyl((xx,y+d,zz),(xx,y+d,zz+9),3).fuse(cyl((xx,y+d,zz+8),(xx,y+d,zz+12),5)),steel)
-  add('panels','foilSaddle'+str(sg),saddle,steel)
-  add('panels','foilend'+str(sg),panel([(3880,1060),(3880,1117),(4200,1177),(4200,1144),(3977,1040)],min(860*sg,865*sg),max(860*sg,865*sg)),red)
+    # Recessed flat seats and captive bushes. Thread form is suppressed.
+    axis=lambda h:(xx,y+d,zz+h)
+    tag=f'{sg}_{xx}_{d}'
+    saddle=saddle.cut(cyl(axis(-1),axis(11),3.3)).cut(cyl(axis(5),axis(15),5.6))
+    blade=blade.cut(cyl(axis(-18),axis(12),5))
+    bush=cyl(axis(-18),axis(2),5).cut(cyl(axis(-19),axis(3),3))
+    # Clip the bush to the upper foil surface, leaving 15 mm nominal thread engagement.
+    insert=bush.intersect(panel(section,-860,860))
+    add('lid','foilInsert'+tag,insert,steel)
+    add('lid','foilbolt'+tag,cyl(axis(-15),axis(5),3).fuse(cyl(axis(5),axis(11),5)),steel)
+  add('lid','foilSaddle'+str(sg),saddle,steel)
+  side=bez([(3878,1154),(3906,1191),(3996,1201),(4198,1254)])
+  side+=bez([(4198,1254),(4199,1221),(4196,1186),(4160,1170)])[1:]
+  side+=bez([(4160,1170),(4068,1129),(3964,1090),(3904,1105)])[1:]
+  side+=bez([(3904,1105),(3887,1109),(3867,1136),(3878,1154)])[1:-1]
+  add('lid','foilend'+str(sg),panel(side,min(860*sg,865*sg),max(860*sg,865*sg)),red)
+ add('lid','aerofoil',blade,bk)
  for s in [-1,1]:add('panels','tailcorner'+str(s),rect(4031,s*912,499,47,146,238),red)
  add('panels','transom',box(4003,-862,728,38,1724,30),red)
  add('panels','tail_under',box(4003,-830,466,38,1660,40),red)
@@ -278,6 +308,7 @@ def cladding():
   x,z=lid(*a);xx,zz=lid(*b)
   hatch=plate(x,z,xx,zz,1198,6)
   for sg in (-1,1):
+   if not i:hatch=drill(hatch,sg*543)
    tx=2740 if i else 3840
    hatch=hatch.cut(cyl((tx,sg*543,deck_z(tx)-15),(tx,sg*543,deck_z(tx)+10),5.2))
   if not i:
@@ -309,7 +340,8 @@ def cladding():
   # The polymer pane is separately sealed to its frame.
   for j,(u,v) in enumerate(zip(cappts[:2],cappts[1:])):
    a,b=lid(*u);d,e=lid(*v)
-   add('lid','side_rail'+str(s)+str(j),plate(a,b-6,d,e-6,24,8,543*s),red)
+   rail=plate(a,b-6,d,e-6,24,8,543*s)
+   add('lid','side_rail'+str(s)+str(j),rail if j else drill(rail,543*s),red)
 cladding()
 exec((root/'src/mounts.py').read_text())
 exec((root/'src/equipment.py').read_text())

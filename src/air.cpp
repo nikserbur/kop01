@@ -63,6 +63,18 @@ bool extractor(double x,double y,double z){
 // chord column even where the trailing edge is thinner than a cell.
 double mesh=56;
 bool wing(double x,double y,double z){
+ #ifdef R8
+ // Swept saddles anchored directly above the removable hatch rails.
+ if(fabs(y-543)<=max(6.,mesh*.501)){
+   double a=interp(z,{{870,3564},{910,3579},{950,3626},{1000,3665},{1050,3699},{1100,3733},{1150,3774},{1190,3822},{1210,3860},{1227,3968}});
+   double b=interp(z,{{870,3678},{910,3702},{950,3724},{1000,3753},{1050,3782},{1100,3809},{1150,3840},{1190,3914},{1197,4030},{1227,4030}});
+   if(z>=875 && z<=1227 && x>=a && x<=b && (x<3880||z>=1182))return true;
+ }
+ if(y>860 || x<3880 || x>4200)return false;
+ double u=(x-3880)/320,zc=1150+84*u-82*u*(1-u);
+ double ht=2+27*sqrt(4*u*(1-u))*(1.3-.6*u);
+ return fabs(z-zc)<=max(ht,mesh*.50001);
+ #else
  #if defined(FILLETS) && !defined(LOWMOUNT)
  // Top saddle and swept upright. The sheet is represented by at least one voxel.
  if(fabs(y-734)<mesh*.5){
@@ -79,6 +91,7 @@ bool wing(double x,double y,double z){
  #else
  return fabs(y-734)<mesh*.5 && fabs(x-3985)<46 && z>765 && z<zc;
  #endif
+ #endif
 }
 bool solid(double x,double y,double z){
  #ifndef NO_WING
@@ -87,7 +100,14 @@ bool solid(double x,double y,double z){
  #ifndef BASE_NOSE
  // Passive chin and side lips, symmetric high-pressure ledges. Fixed ground clearance.
  #ifdef CLASSIC
- #if !defined(R5) && !defined(R43)
+ #if defined(R8) && !defined(SHORT_RETURN)
+ // Full-width, rounded lower fascia. A gradual recovery under the nose.
+ if(x>=-305+max(0.,y-645)*.42 && x<398 && y<854){
+   double bottom=interp(x,{{-305,166},{-293,144},{-260,124},{-201,105},{-139,96},{-35,96},{43,99},{155,113},{300,133},{398,145}});
+   double top=interp(x,{{-305,166},{-290,183},{-250,191},{-184,196},{-108,210},{-38,239},{0,265}});
+   if(z>=bottom && z<=top)return true;
+ }
+ #elif !defined(R5) && !defined(R43)
  // Rounded fibre-glass bumper and recessed throat, no splitter.
  if(x>=-305+max(0.,y-650)*.24 && x<0 && y<854){
    double bottom=interp(x,{{-305,128},{-269,108},{-232,98},{-175,98},{-70,123},{0,145}});
@@ -183,6 +203,30 @@ bool solid(double x,double y,double z){
  #else
  return x>=950&&x<=3880&&z<=cabin&&y<718-.207*max(0.,z-737);
  #endif
+}
+inline void regularize(const float (&ff)[19],float rho,float u,float v,float w,float tau,Cell& output){
+ // Project non-equilibrium onto the 2nd-order Hermite moments (regularized BGK).
+ float xx=0,yy=0,zz=0,xy=0,xz=0,yz=0;
+ #pragma clang loop unroll(full)
+ for(int q=1;q<19;++q){
+  xx+=cx[q]*cx[q]*ff[q];yy+=cy[q]*cy[q]*ff[q];zz+=cz[q]*cz[q]*ff[q];
+  xy+=cx[q]*cy[q]*ff[q];xz+=cx[q]*cz[q]*ff[q];yz+=cy[q]*cz[q]*ff[q];
+ }
+ xx-=rho*(1.f/3+u*u);yy-=rho*(1.f/3+v*v);zz-=rho*(1.f/3+w*w);
+ xy-=rho*u*v;xz-=rho*u*w;yz-=rho*v*w;
+ // Smagorinsky model with Cs=0.16. Solve tau_eff using the local
+ // second non-equilibrium moment, evaluated before collision.
+ float norm=sqrtf(2*(xx*xx+yy*yy+zz*zz+2*(xy*xy+xz*xz+yz*yz)));
+ float om=2.f/(tau+sqrtf(tau*tau+18.f*.16f*.16f*norm/rho));
+ #ifdef CHANNEL
+ om=1.f/tau;
+ #endif
+ float term=1-1.5f*(u*u+v*v+w*w);
+ #pragma clang loop unroll(full)
+ for(int q=0;q<19;q++){float e=u*cx[q]+v*cy[q]+w*cz[q];
+ float h=cx[q]*cx[q]*xx+cy[q]*cy[q]*yy+cz[q]*cz[q]*zz-(xx+yy+zz)/3.f+
+      2*(cx[q]*cy[q]*xy+cx[q]*cz[q]*xz+cy[q]*cz[q]*yz);
+ output.f[q]=weight(q)*(4.5f*(1-om)*h+rho*(term+3*e+4.5f*e*e));}
 }
 int main(int argc,char** argv){
  int dx=atoi(argv[1]);mesh=dx;int nx=12300/dx,ny=3400/dx,nz=2900/dx,N=nx*ny*nz;
@@ -380,28 +424,7 @@ int main(int argc,char** argv){
  if(!(rho>.55f&&rho<1.45f)){fprintf(stderr,"unstable %d %d %g\n",i,step,rho);abort();}
  if(step>steps-avg&&step%10<=1){
  fields[i*4]+=u/U;fields[i*4+1]+=v/U;fields[i*4+2]+=w/U;fields[i*4+3]+=(rho-1)/(1.5f*U*U);}
- // Project non-equilibrium onto the 2nd-order Hermite moments (regularized BGK).
- float xx=0,yy=0,zz=0,xy=0,xz=0,yz=0;
- #pragma clang loop unroll(full)
- for(int q=1;q<19;++q){
-  xx+=cx[q]*cx[q]*ff[q];yy+=cy[q]*cy[q]*ff[q];zz+=cz[q]*cz[q]*ff[q];
-  xy+=cx[q]*cy[q]*ff[q];xz+=cx[q]*cz[q]*ff[q];yz+=cy[q]*cz[q]*ff[q];
- }
- xx-=rho*(1.f/3+u*u);yy-=rho*(1.f/3+v*v);zz-=rho*(1.f/3+w*w);
- xy-=rho*u*v;xz-=rho*u*w;yz-=rho*v*w;
- // Smagorinsky model with Cs=0.16. Solve tau_eff using the local
- // second non-equilibrium moment, evaluated before collision.
- float norm=sqrtf(2*(xx*xx+yy*yy+zz*zz+2*(xy*xy+xz*xz+yz*yz)));
- float om=2.f/(tau+sqrtf(tau*tau+18.f*.16f*.16f*norm/rho));
- #ifdef CHANNEL
- om=1.f/tau;
- #endif
- float term=1-1.5f*(u*u+v*v+w*w);
- #pragma clang loop unroll(full)
- for(int q=0;q<19;q++){float e=u*cx[q]+v*cy[q]+w*cz[q];
- float h=cx[q]*cx[q]*xx+cy[q]*cy[q]*yy+cz[q]*cz[q]*zz-(xx+yy+zz)/3.f+
-      2*(cx[q]*cy[q]*xy+cx[q]*cz[q]*xz+cy[q]*cz[q]*yz);
- g[i].f[q]=weight(q)*(4.5f*(1-om)*h+rho*(term+3*e+4.5f*e*e));}
+ regularize(ff,rho,u,v,w,tau,g[i]);
  }
  #ifdef CHANNEL
  g[b]=g[b+nx-2];

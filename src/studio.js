@@ -62,7 +62,7 @@ for(let g of Object.keys(parts))for(let o of parts[g].children){
 }
 function studioView(i){
  stage.visible=[0,1,7,8,9].includes(i);cosmetics.visible=[0,1,9].includes(i);grid.visible=![0,1,9].includes(i);
- if(i===0)pose(-4990,-4650,963,[1850,0,485]);
+ if(i===0)pose(-5150,-4490,640,[1820,0,510]);
  if(i===1)pose(4230,-4940,2360,[2490,0,792]);
  if(i===12)pose(-2540,-3120,1840,[2570,0,441]);
  if(i===13)pose(-3200,-1710,851,[170,0,376]);
@@ -87,6 +87,7 @@ function setSkin(){
  cabinLook.visible=use;
  let el=$('stylebox');el.hidden=mode!==0&&mode!==1;
  for(let obj of parts.panels.children){
+  if(obj.name==='chinShort'){obj.visible=false;continue}
   if(/^(screenRamp|screenEnd|chin|returnPanel|returnBelt|front_arch|rear_arch|fillet_|ridge|cap-?1_|haunch|bonnet|door|beltline|stem|mirror|pull|cheek|windowFrame|exit|vent_|bar|sill|rear_skirt|scoop_|outer_scoop|throat|aft_return|duct)/.test(obj.name))obj.visible=!use;
  }
  for(let obj of parts.cooling.children)if(obj.name.startsWith('inlet_mouth'))obj.visible=!use;

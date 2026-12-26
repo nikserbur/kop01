@@ -2,16 +2,30 @@
   "front_sign_consistent": false,
   "experimental_validation": false,
   "front_range_N": [
-    -41.283784894198696,
-    110.36120173395456
+    -20.514000008468088,
+    33.47878566342
   ],
-  "matched_45mm": {
-    "core_ratio": 2.5160859245734564,
-    "delta_front_N": -61.93282752666666,
-    "delta_wake_cp": 0.02341054379940033,
-    "delta_reverse_fraction": 0.04944178628389162
+  "matched_32mm": {
+    "core_ratio": 1.0181921331671993,
+    "delta_front_N": -79.71107018811365,
+    "delta_wake_cp": -0.011126503348350525,
+    "delta_reverse_fraction": -0.03594771241830064
   },
   "required_m3s": 1.6245304091785966,
-  "predicted_m3s": 0.4302264382568183,
-  "cooling_fraction": 0.2648312618994627
+  "predicted_m3s": 0.4380531749136361,
+  "cooling_fraction": 0.26964910748277515,
+  "fan_m3s": 0.5971148890363633,
+  "short_profile": {
+    "front_range_N": [
+      54.536895912829785,
+      107.0039447752046
+    ],
+    "front_positive_each_grid": true,
+    "front_positive_both_half_windows": true,
+    "front_positive_each_method": true,
+    "rear_range_N": [
+      -82.51208264065959,
+      -19.022531834079995
+    ]
+  }
 }

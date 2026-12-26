@@ -20,6 +20,6 @@ def compare(src,folder,flags,steps):
    assert mismatch==0
 if __name__=='__main__':
  directory=Path(sys.argv[1])
- for name,options in [('reference5','R5'),('road6',''),('long6','FASTBACK'),('road7','FASTBACK FILLETS'),('lower7','FASTBACK FILLETS LOWMOUNT'),('cut7','FASTBACK FILLETS UNDERCUT'),('slip7','SLIP FASTBACK FILLETS'),('fan7','FAN FASTBACK FILLETS'),('slip6','SLIP'),('fan6','FAN')]:
-  compare(root/'src',directory/name,options.split(),(45,36,32) if name in ('road6','long6','road7') else (45,32) if name=='cut7' else (45,))
+ for name,options in [('reference5','R5'),('road6',''),('long6','FASTBACK'),('road7','FASTBACK FILLETS'),('lower7','FASTBACK FILLETS LOWMOUNT'),('cut7','FASTBACK FILLETS UNDERCUT'),('slip7','SLIP FASTBACK FILLETS'),('fan7','FAN FASTBACK FILLETS'),('slip6','SLIP'),('fan6','FAN'),('road8','FASTBACK FILLETS UNDERCUT R8'),('fan8','FASTBACK FILLETS UNDERCUT R8 FAN'),('short8','FASTBACK FILLETS UNDERCUT R8 SHORT_RETURN')]:
+  compare(root/'src',directory/name,options.split(),(32,30,28) if name in ("short8","road8") else (32,) if name=="fan8" else (45,36,32) if name in ('road6','long6','road7') else (45,32) if name=='cut7' else (45,))
  (out/'air_masks.json').write_text(json.dumps(masks,indent=2))

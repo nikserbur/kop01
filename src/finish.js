@@ -55,10 +55,10 @@ for(let obj of parts.panels.children){
  if(obj.name.startsWith('tail')&&obj.material.color.getHex()===0xff3e1a)obj.material=new T.MeshStandardMaterial({color:0xba1013,metalness:.43,roughness:.21});
 }
 for(let group of [parts.panels,styled,bodyTrim])group.traverse(o=>{if(o.isMesh&&o.material.isMeshPhysicalMaterial){
- o.material.color.setHex(0xe10c0c);o.material.clearcoat=.45;o.material.clearcoatRoughness=.23;o.material.roughness=.32;o.material.specularIntensity=.21
+ o.material.color.setHex(0xe10c0c);o.material.clearcoat=.24;o.material.clearcoatRoughness=.36;o.material.roughness=.45;o.material.specularIntensity=.17
 }});
 hemi.intensity=.73;scene.children.filter(o=>o.isDirectionalLight).forEach((o,j)=>o.intensity=j?.65:1.14);
-renderer.toneMapping=T.NoToneMapping;renderer.domElement.style.filter='contrast(1.1) saturate(1.12)';
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.style.filter='contrast(1.1) saturate(1.12)';
 // Curved fiberglass brow, full-height front vent returns, black perimeter seals.
 for(let s of [-1,1]){
  // Separate wheel shoulders with inset, tapered light covers.
@@ -127,4 +127,27 @@ for(let s of [-1,1]){
  pathGeo(bodyTrim,[[2530,s*707,766],[2207,s*707,766]],6,seal);
  pathGeo(bodyTrim,[[2209,s*706,762],[2209,s*615,1135]],13,seal);
  pathGeo(bodyTrim,[[2204,s*786,751],[2204,s*785,480],[2204,s*784,215]],5,seal);
+}
+
+const aeroSatin=new T.MeshStandardMaterial({color:0x242a30,roughness:.36,metalness:.49,side:T.DoubleSide});
+const mountAlloy=new T.MeshStandardMaterial({color:0x868c92,roughness:.32,metalness:.75,side:T.DoubleSide});
+for(const o of styled.children)if(/^Skin_(bumper|return-?1$)/.test(o.name))o.material=linerMat;
+for(const piece of parts.lid.children){
+ if(/^(aerofoil|foilstand)/.test(piece.name))piece.material=aeroSatin;
+ if(/^foilend/.test(piece.name)){
+  // A single painted face. UVs follow the moving CAD part on both sides.
+  const plus=piece.name==='foilend1',pos=piece.geometry.attributes.position,uv=[];
+  for(let i=0;i<pos.count;i++)uv.push((pos.getX(i)-3870)/336,(pos.getZ(i)-1094)/168);
+  piece.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const map=canvasTex(1344,672,c=>{
+   c.scale(4,4);c.fillStyle='#d81012';c.fillRect(0,0,336,168);
+   c.beginPath();c.moveTo(0,153);c.bezierCurveTo(53,162,210,91,340,50);c.lineTo(340,168);c.lineTo(0,168);c.fillStyle='#24282f';c.fill();
+   c.strokeStyle='#ff8770';c.lineWidth=1.3;c.stroke();
+   c.translate(73,119);c.rotate(-.16);c.scale(plus?-.91:.91,1);c.transform(1,0,-.17,1,0,0);
+   c.font='900 48px Arial';c.fillStyle='#fff9ed';c.textAlign='center';c.textBaseline='middle';c.fillText('01',0,1)
+  });
+  map.anisotropy=4;
+  piece.material=new T.MeshPhysicalMaterial({map,metalness:.1,roughness:.36,clearcoat:.32,side:T.DoubleSide});
+ }
+ if(/^foil(base|Saddle|Backing)/.test(piece.name))piece.material=mountAlloy;
 }

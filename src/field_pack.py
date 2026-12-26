@@ -2,8 +2,8 @@
 import numpy as np
 from layout import root
 import json
-def pack():
- data=np.load(root/'flow/mean32.npz')
+def pack(data=None):
+ if data is None:data=np.load(root/'flow/mean32.npz')
  crop=np.s_[:65,:61,56:306]
  vel=np.array(data['mean'][crop][:,:,:,:3],dtype=float)
  mask=data['solid'][crop].astype('i2')

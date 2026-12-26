@@ -1,7 +1,9 @@
 // Run the actual browser tracer on the published 32 mm volume, without a renderer.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const cp=require('node:child_process');
-const buf=cp.execFileSync('.venv/bin/python',['-c',"import sys;sys.path.insert(0,'src');import field_pack;sys.stdout.buffer.write(field_pack.pack())"],{maxBuffer:12e6});
+const test=process.argv[2]||'road8';
+assert(['road8','fan8','short8'].includes(test));
+const buf=test!=='road8'?require('node:zlib').gunzipSync(fs.readFileSync('flow/'+test+'.gz')):cp.execFileSync('.venv/bin/python',['-c',"import sys;sys.path.insert(0,'src');import field_pack;sys.stdout.buffer.write(field_pack.pack())"],{maxBuffer:12e6});
 const state=new Int16Array(new Uint8Array(buf).buffer);
 let measures=[],frames=0;
 const ctx={setTimeout:()=>{},clearTimeout:()=>{},postMessage(d){
@@ -22,4 +24,4 @@ ctx.onmessage({data:{state,planes:[null],density:2,params:{speed:100},slice:0,ru
 for(let i=0;i<6;i++)ctx.onmessage({data:{run:true}});
 for(const m of measures)assert(m.total===1248&&m.core>=m.arch&&m.arch>=m.out&&m.out>0&&m.fastest>0);
 console.log(measures);
-fs.writeFileSync('analysis/tracer_check.json',JSON.stringify({measures,frames},null,2));
+fs.writeFileSync('analysis/tracer_check'+(test==='road8'?'':'_'+test)+'.json',JSON.stringify({measures,frames},null,2));

@@ -25,8 +25,8 @@ const lensMap=canvasTex(384,384,(c,w,h)=>{
 for(let s of [-1,1]){
  let lens=trim(new T.CircleGeometry(81,80),new T.MeshBasicMaterial({map:lensMap,toneMapped:false}),[1,603*s,359],[Math.PI/2,-Math.PI/2,0],bodyTrim);
  trim(ring(82,5),chrome,[5,603*s,359],[0,Math.PI/2,0],bodyTrim);
- roundedPart(bodyTrim,[136,0,152],[272,1758,14],6,seal);
- roundedPart(bodyTrim,[1861,s*782,184],[1110,40,67],10,lacquer);
+ 
+ roundedPart(bodyTrim,[2066,s*773,184],[1520,40,67],10,lacquer);
  roundedPart(bodyTrim,[1177,s*672,455],[297,8,508],3,seal);
  roundedPart(bodyTrim,[1316,s*738,455],[12,129,509],5,seal);
  for(let z of [330,510]){
@@ -35,12 +35,12 @@ for(let s of [-1,1]){
  }
  roundedPart(bodyTrim,[1187,s*791,209],[298,134,25],10,seal);
  for(let k=0;k<4;k++){
-  let t=k*Math.PI/2;trim(new T.CylinderGeometry(11,11,14,6),chrome,[700+49*Math.cos(t),s*857,293+49*Math.sin(t)],[0,0,0],bodyTrim);
-  trim(new T.CylinderGeometry(11,11,14,6),chrome,[3380+49*Math.cos(t),s*877,293+49*Math.sin(t)],[0,0,0],bodyTrim)
+  let t=k*Math.PI/2;trim(new T.CylinderGeometry(11,11,14,6),chrome,[700+49*Math.cos(t),s*842,293+49*Math.sin(t)],[0,0,0],bodyTrim);
+  trim(new T.CylinderGeometry(11,11,14,6),chrome,[3380+49*Math.cos(t),s*932,293+49*Math.sin(t)],[0,0,0],bodyTrim)
  }
- for(let [x,y] of [[700,780],[3380,800]]){
+ for(let [x,y] of [[700,765],[3380,855]]){
   for(let i=0;i<72;i++){
-   let a=i*Math.PI/36;trim(new T.BoxGeometry(4,x===700?176:207,3),tire,[x+292*Math.cos(a),s*y,293+292*Math.sin(a)],[0,-Math.PI/2-a,.18*Math.sin(i)],bodyTrim)
+   let a=i*Math.PI/36;trim(new T.BoxGeometry(4,x===700?176:227,3),tire,[x+292*Math.cos(a),s*y,293+292*Math.sin(a)],[0,-Math.PI/2-a,.18*Math.sin(i)],bodyTrim)
   }
  }
  for(let y of [265,532])pathGeo(bodyTrim,[[976,s*(y-115),770],[989,s*y,777],[1009,s*(y+98),790]],6,seal);
@@ -61,9 +61,15 @@ hemi.intensity=.73;scene.children.filter(o=>o.isDirectionalLight).forEach((o,j)=
 renderer.toneMapping=T.NoToneMapping;renderer.domElement.style.filter='contrast(1.1) saturate(1.12)';
 // Curved fiberglass brow, full-height front vent returns, black perimeter seals.
 for(let s of [-1,1]){
+ // Separate wheel shoulders with inset, tapered light covers.
+ const cov=new T.MeshPhysicalMaterial({color:0xbfe5f1,roughness:.18,metalness:.1,transparent:true,opacity:.16,clearcoat:1,depthWrite:false,side:T.DoubleSide});
+ let lensCover=trim(new T.SphereGeometry(1,44,28),cov,[4,s*603,406],[0,0,0],bodyTrim);
+ lensCover.scale.set(35,114,106);
+ pathGeo(bodyTrim,[[28,s*473,568],[106,s*493,603],[262,s*518,649],[427,s*542,690],[693,s*558,717],[906,s*562,729]],2,seal);
+
  roundedPart(bodyTrim,[1319,s*798,460],[30,31,514],12,lacquer);
  roundedPart(bodyTrim,[1189,s*781,737],[300,221,36],12,lacquer);
- roundedPart(bodyTrim,[2443,s*874,762],[118,220,35],18,lacquer);
+ roundedPart(bodyTrim,[2853,s*875,762],[115,244,32],15,lacquer);
  roundedPart(bodyTrim,[1129,s*604,741],[321,158,26],12,lacquer);
  for(let o of bodyTrim.children)if(Math.abs(o.position.y)===603&&o.position.x<6)o.position.z=405;
  for(let o of cosmetics.children)if(Math.abs(o.position.y)===603&&o.position.x<6)o.position.z=405;
@@ -72,7 +78,7 @@ for(let i=0;i<10;i++)roundedPart(bodyTrim,[29,0,276+i*24],[9,1547,5],2,new T.Mes
 const getStyleChoice=()=>nativeLook.checked;
 function faceParts(on){
  for(let o of parts.panels.children){
-  if(/^(grille|slat|nose_mask|tailcorner|transom|tail_under|headlamp_|bar|vent_|exit)/.test(o.name))o.visible=!on
+  if(/^(grille|slat|nose_mask|tailcorner|transom|tail_under|headlamp_|bonnetBridge|bar|vent_|exit)/.test(o.name))o.visible=!on
  }
  for(let o of parts.lighting.children)o.visible=!on||!parts.panels.visible;
  for(let o of cosmetics.children)if(o.geometry?.type==='BoxGeometry'&&o.position.x<11)o.visible=false;
@@ -83,17 +89,17 @@ for(let s of [-1,1]){
  roundedPart(bodyTrim,[55,0,287],[9,668,71],3,seal);
  roundedPart(bodyTrim,[55,0,505],[10,678,12],4,seal);
  roundedPart(bodyTrim,[4016,s*709,408],[72,324,189],33,lacquer);
- roundedPart(bodyTrim,[4037,s*597,394],[37,202,156],15,seal,[0,0,.03]);
+ roundedPart(bodyTrim,[4037,s*615,394],[37,207,156],15,seal,[0,0,.03]);
  for(let y of [578,709]){
   trim(new T.CylinderGeometry(48,48,20,48),seal,[4063,s*y,614],[0,0,Math.PI/2],bodyTrim);
   let glassTail=new T.MeshPhysicalMaterial({color:0xb90908,metalness:.18,roughness:.24,clearcoat:1,emissive:0x490202});
   trim(new T.CylinderGeometry(43,43,23,48),glassTail,[4073,s*y,614],[0,0,Math.PI/2],bodyTrim);
   for(let r of [14,22,32,40])trim(ring(r,1.5),glassTail,[4085,s*y,614],[0,hpi,0],bodyTrim)
  }
- pathGeo(bodyTrim,[[950,s*706,744],[1595,s*611,1170],[1690,s*611,1209],[2245,s*611,1209],[2330,s*611,1190]],4.5,seal);
+ pathGeo(bodyTrim,[[950,s*706,744],[1595,s*611,1135],[1690,s*611,1174],[2245,s*611,1174],[2330,s*611,1155]],4.5,seal);
  pathGeo(bodyTrim,[[1329,788*s,210],[1341,787*s,207],[2201,788*s,208],[2210,790*s,218]],3,seal);
 }
-roundedPart(bodyTrim,[4039,0,393],[53,1060,197],24,seal);
+roundedPart(bodyTrim,[4039,0,393],[53,586,197],24,seal);
 roundedPart(bodyTrim,[4064,0,615],[17,76,58],7,new T.MeshStandardMaterial({color:0xff2e0d,emissive:0x8e0804}));
 for(let o of parts.glass.children)if(o.name==='windshield'||o.name.startsWith('sideglass')){o.material.color.setHex(0x687078);o.material.opacity=.215}
 for(let o of parts.lid.children)if(o.name.startsWith('louvre'))o.material=softBlack;

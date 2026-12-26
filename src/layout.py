@@ -16,12 +16,13 @@ X=[265,p['front'],1110,1630,2360,2700,p['rear'],3865]
 S=p['cabin_clear']/2+26
 for char,sg in [('L',-1),('R',1)]:
  for j,x in enumerate(X):
-  for key,ww,zz in [('b',[495,556,S,S,S,631,636,615],[245,170,170,170,170,175,180,505]),('u',[480,560,S,S,S,603,645,620],[490,620,684,360,394,687,684,689])]:
+  for key,ww,zz in [('b',[495,556,S,S,S,631,636,615],[205,170,170,170,170,175,180,505]),('u',[480,560,S,S,S,603,645,620],[315,620,684,360,394,687,684,689])]:
    node(f'{char}{key}{j}',x+({3:-220,6:115}.get(j,0) if key=='b' else 0),sg*ww[j],zz[j]+p['floor']-145)
+  if j==2:node(char+'u2',990,sg*666,726)
   link(f'{char}b{j}',f'{char}u{j}')
  for key in 'bu':chain([f'{char}{key}{j}' for j in range(len(X))])
  for j in [0,1,2,3,4,5,6]:link(f'{char}b{j}',f'{char}u{j+1}','brace')
- node(char+'A',1710,sg*558,p['roof']-48)
+ node(char+'A',1635,sg*571,p['roof']-58)
  node(char+'B',2350,sg*558,p['roof']-66)
  node(char+'C',2360,sg*651,692)
  chain([char+'u2',char+'A',char+'B',char+'C',char+'u4'],'hoop')
@@ -38,7 +39,7 @@ def length(a,b):return math.dist(nodes[a],nodes[b])
 def lid(u,v,angle=0):
  x,z=p['hinge']; a=math.radians(angle)
  return (x-u*math.cos(a)+v*math.sin(a),z+u*math.sin(a)+v*math.cos(a))
-lidpts=[(0,0),(750,60),(1550,405),(1460,0),(0,-30)]
+lidpts=[(0,0),(750,60),(1550,370),(1460,0),(0,-30)]
 def envelope(a):
  r=math.radians(a);x,z=p['hip_x'],p['hip_z']
  return (x+490*math.sin(r),z+490*math.cos(r),z+490*math.cos(r)+280)
@@ -75,7 +76,7 @@ cappts=[(0,0),(750,60),(front_u,60+(front_u-750)*345/800)]
 # A physical node at the crossing avoids two intersecting, uncoupled beams.
 def roof_package(coords,members,cross=True,fan=True,fan_profile='main'):
  if cross:
-  coords['roofX']=(2030,0,p['roof']-57)
+  coords['roofX']=(1997,0,p['roof']-62)
   members.remove(('LA','RB','hoop'))
   for k in ('LA','RB','RA','LB'):members.append((k,'roofX','hoop'))
  if fan:
@@ -102,3 +103,14 @@ def floor_x(coords,members):
  members.remove(('Lb3','Rb4','brace'))
  for key in ('Lb3','Rb4','Rb3','Lb4'):members.append((key,'floorX','brace'))
 if Path(sys.argv[0]).stem not in ['optim','refine','comparison','front_try','rear_search','floor_test']:floor_x(nodes,bars)
+
+# R3.6 local section search, same topology. All left/right substitutions are paired.
+def local_size(els,mask):
+ pairs=[('u1','u2'),('b6','u6'),('u3','u4'),('b6','b6'),('b3','u4')]
+ for j,(a,b,t) in enumerate(els):
+  if a[0] not in 'LR' or b[0] not in 'LR':continue
+  for k,key in enumerate(pairs):
+   if (mask>>k)&1 and (a[1:],b[1:])==key and (a[0]==b[0])==(k!=3):
+    els[j]=a,b,'big'
+if Path(sys.argv[0]).stem not in ['optim','refine','comparison','front_try','rear_search','local_size']:
+ local_size(bars,json.loads((out/'local_size.json').read_text())['mask'] if (out/'local_size.json').exists() else 0)

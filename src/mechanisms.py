@@ -24,7 +24,7 @@ for i,(x,y,z) in enumerate([(965,-149,494),(1290,-330,648)]):
  part(g,'joint'+str(i),Solid.makeSphere(22,(x,y,z),angleDegrees1=-90),steel)
  cylinder('cross'+str(i),(x,y-26,z),(x,y+26,z),20,al)
  cylinder('journal'+str(i),(x-22,y,z),(x+22,y,z),14,al)
-part(g,'column_support',tube((1290,-330,648),(1110,-330,684),27,2).cut(cyl((1110,-686,684),(1110,686,684),19)),steel)
+part(g,'column_support',tube((1290,-330,648),(990,-330,726),27,2).cut(cyl((990,-666,726),(990,666,726),19)),steel)
 # Fuel service hardware, nominal envelopes.
 g='injection'
 cylinder('fuel_rail',(2932,-113,695),(2932,432,695),23,'#0c8079')

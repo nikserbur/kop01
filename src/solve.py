@@ -58,7 +58,7 @@ def run(refine=1):
  return p['test_torque_Nm']/deg
 def loads():
  w=[(n,*((a,b) if not alt else alt)) for n,a,b,*alt in weights]
- w.append(('Экипаж',p['crew_each']*2,1850))
+ w.append(('Экипаж',p['crew_each']*2,1815))
  dump('mass','name mass_kg X_mm',w)
  m=sum(row[1] for row in w);x=sum(r[1]*r[2] for r in w)/m
  L=p['rear']-p['front'];r=(x-p['front'])/L;g=9.81

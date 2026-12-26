@@ -29,7 +29,7 @@ def chassis():
    a=(p['rear_tire'] if j else wid)/2;sh=C(R,-a,a).cut(C(196,-a-1,a+1))
    sh=sh.fillet(15,[e for e in sh.Edges() if e.Length()>1700])
    add('wheels',t+'_tyre',sh,ink)
-   add('wheels',t+'_rim',C(200,-100 if j else -87,100 if j else 87).cut(C(189,-101,101)),rim)
+   add('wheels',t+'_rim',C(200,-114 if j else -87,114 if j else 87).cut(C(189,-115,115)),rim)
    sh=C(190,44,55)
    for r0,count,r in [(141,14,20),(49,4,8)]:
     for m in range(count):
@@ -38,16 +38,21 @@ def chassis():
    add('wheels',t+'_steel',sh,bk)
    add('wheels',t+'_hub',C(34,54,76),steel)
    add('wheels',t+'_disc',C(130,-34,-14),steel)
-   if j:add('drive',t+'_shaft',C(15,-530,-40),steel)
+   if j:add('drive',t+'_shaft',C(15,-585,-40),steel)
    suspension(j,s,t)
  add('floor','undershield',box(2,-584,f,3508,1168,5),bk)
  ramp=plate(3510,f+6,4040,f+96,1314,6)
- for sg in (-1,1):
-  cut=pr([(x,sg*y,130) for x,y in [(3833,536),(3833,647),(3910,495),(4005,495),(4005,342),(3910,342)]],(0,0,169))
-  ramp=ramp.cut(cut)
  add('floor','diffuser',ramp,ink)
  for yy in [-501,-175,175,501]:add('floor',f'fin{yy}',panel([(3520,f),(4040,f+90),(4040,f)],yy,yy+5),bk)
- add('floor','splitter',box(0,-805,f,288,1610,15),bk)
+ # Removable nose. Fixed floor and splitter share a butt seam at X=2.
+ lip=pr([(x,y,f) for x,y in [(-235,-750),(-163,-870),(288,-870),(288,-584),(2,-584),(2,584),(288,584),(288,870),(-163,870),(-235,750)]],(0,0,15))
+ add('floor','splitter',lip,bk)
+ for sg in (-1,1):
+  tip=panel([(-155,160),(-155,179.4),(6,263.12),(6,160)],min(857*sg,865*sg),max(857*sg,865*sg))
+  add('floor','endplate'+str(sg),tip,bk)
+  pad=rect(-76,sg*839,160,103,36,4)
+  add('floor','angle'+str(sg),pad,steel)
+  add('floor','sideLip'+str(sg),pr([(x,y*sg,f) for x,y in [(1240,730),(1240,819),(1360,865),(2760,865),(2810,835),(2810,730)]],(0,0,7)),bk)
  wall=box(2400,-651,155,8,1302,589)
  for y,z,d in [(-58,234,5),(-34,234,5),(49,248,15),(0,278,12)]:
   wall=wall.cut(cyl((2398,y,z),(2411,y,z),d/2+4))
@@ -106,21 +111,20 @@ def cladding():
     add('panels',f'fillet_{label}_{s}_{j}',pr(curve,(b-a,0,k-h)),red)
    cut=cyl((xc,-1100,286),(xc,1100,286),345).fuse(box(xc-345,-1100,-50,690,2200,337))
    add('panels',label+str(s),sh.cut(cut),red)
-  fender('front_arch',[(24,f+16),(24,574),(358,685),(672,735),(1100,746),(1085,652),(1000,521),(1000,170)],891,p['front'])
-  fender('rear_arch',[(2415,187),(2420,746),(3060,774),(3750,750),(4010,760),(4050,506),(3720,187)],986,p['rear'])
-  edge('returnPanel',[(2212,206),(2212,750),(2384,750),(2384,206)],779,7)
-  add('panels','returnBelt'+str(s),rect(2298,710*s,744,172,140,8),red)
+  fender('front_arch',[(24,f+16),(24,574),(358,685),(672,735),(1100,746),(1085,652),(1000,521),(1000,170) ],876,p['front'])
+  fender('rear_arch',[(2920,187),(2920,746),(3060,774),(3750,750),(4010,760),(4050,506),(3720,187)],991,p['rear'])
+  edge('returnPanel',[(2212,206),(2212,750),(2791,750),(2791,206)],779,7)
+  add('panels','returnBelt'+str(s),rect(2503,710*s,744,582,140,8),red)
   edge('door',[(1294,212),(1315,730),(2210,730),(2210,212)],778,12)
   edge('pull',[(2010,608),(2010,648),(2140,648),(2140,608)],794,20,ink)
   edge('sill',[(1055,152),(1055,208),(3012,208),(3012,152)],774,8)
   def glazing(n,outline):
-   add('glass',n+str(s),pr([(x,s*(706-95*(z-749)/421),z) for x,z in outline],(0,-s*5,0)),glass)
-  glazing('sideglass',[(950,744),(1595,1170),(2199,1170),(2199,749)])
-  add('panels','throat'+str(s),rect(2398,766*s,206,47,12,531),ink)
-  add('panels','outer_scoop'+str(s),rect(2419,984*s,202,65,9,541),red)
-  add('panels','Bpost'+str(s),cyl((2209,s*700,749),(2209,s*608,1168),10),bk)
+   add('glass',n+str(s),pr([(x,s*(706-95*(z-749)/386),z) for x,z in outline],(0,-s*5,0)),glass)
+  glazing('sideglass',[(950,744),(1595,1135),(2199,1135),(2199,749)])
+  add('panels','outer_scoop'+str(s),rect(2859,993*s,202,82,9,541),red)
+  add('panels','Bpost'+str(s),cyl((2209,s*700,749),(2209,s*608,1133),10),bk)
   add('panels','windowbase'+str(s),rect(1690,s*710,738,1050,15,12),ink)
-  glazing('rear_quarter',[(2219,749),(2219,1170),(2320,1170),(2530,757)])
+  glazing('rear_quarter',[(2219,749),(2219,1135),(2320,1135),(2530,757)])
   edge('exit',[(1035,197),(1051,694),(1298,720),(1278,197)],675,9,ink)
 
   # Arched exit is open in the direction of travel. Rear deflector only.
@@ -128,26 +132,26 @@ def cladding():
   add('panels','vent_b'+str(s),plate(1096,721,1300,732,220,10,701*s),red)
   add('panels','vent_c'+str(s),rect(1185,s*797,190,228,127,9),red)
   add('panels','beltline'+str(s),rect(1760,s*744,720,908,69,13),red)
-  add('panels','scoop_return'+str(s),rect(2427,s*983,212,33,12,512),red)
-  add('panels','scoop_top'+str(s),plate(2385,750,2455,754,273,9,s*850),red)
-  add('panels','scoop_bottom'+str(s),plate(2385,211,2450,208,273,9,s*850),red)
+  add('panels','scoop_return'+str(s),rect(2907,s*986,212,24,6,512),red)
+  add('panels','scoop_top'+str(s),plate(2795,750,2865,754,273,9,s*857),red)
+  add('panels','scoop_bottom'+str(s),plate(2795,211,2860,208,273,9,s*857),red)
   for xc in [700,3380]:
    top=344;rr=347
    t0=.99 if xc==700 else 0
    shape=[(xc+r*math.cos(th),286+r*math.sin(th)) for r,aa in [(rr,np.linspace(t0,math.pi,48)),(rr+3,np.linspace(math.pi,t0,48))] for th in aa]
-   width=887 if xc==700 else 982
+   width=873 if xc==700 else 987
    add('panels','liner'+str((s,xc)),panel(shape,min(678*s,width*s),max(678*s,width*s)),ink)
   for z in [330,510]:add('panels',f'bar{s}_{z}',rect(1173,760*s,z,232,168,6),steel)
   add('panels','nearwing'+str(s),plate(2334,755,3875,754,34,11,636*s),red)
-  for z in [202,733]:add('panels',f'duct{s}_{z}',rect(2404,855*s,z,50,256,10),red)
+  for z in [202,733]:add('panels',f'duct{s}_{z}',rect(2814,860*s,z,50,264,10),red)
   for j,(a,b,c,d) in enumerate([(24,574,358,685),(358,685,672,735),(672,735,1100,746),(1100,746,1310,745)]):
    w=294 if j<3 else 199
    add('panels',f'cap{s}_{j}',plate(a,b,c,d,w,6,(565+w/2)*s),red)
-  for j,(a,b,c,d) in enumerate([(2420,746,3060,774),(3060,774,3750,750),(3750,750,4010,760)]):
+  for j,(a,b,c,d) in enumerate([(2830,746,3060,774),(3060,774,3750,750),(3750,750,4010,760)]):
    if j==0:
-    for ii,(xa,xb,ya,yb) in enumerate([(2420,3060,656,944)]):
-     add('panels',f'haunch{s}_{j}_{ii}',plate(xa,746+(xa-2420)*28/640,xb,746+(xb-2420)*28/640,yb-ya,6,s*(ya+yb)/2),red)
-   else:add('panels',f'haunch{s}_{j}',plate(a,b,c,d,288,6,s*800),red)
+    for ii,(xa,xb,ya,yb) in enumerate([(2830,3060,656,959)]):
+     add('panels',f'haunch{s}_{j}_{ii}',plate(xa,746+(xa-2830)*28/230,xb,746+(xb-2830)*28/230,yb-ya,6,s*(ya+yb)/2),red)
+   else:add('panels',f'haunch{s}_{j}',plate(a,b,c,d,303,6,s*807.5),red)
   add('panels',f'headlamp_{s}',cyl((8,s*603,405),(29,s*603,405),85),'#eee6cc')
   for j in [578,709]:add('panels',f'tail{s}_{j}',cyl((4040,s*j,614),(4070,s*j,614),33),'#ff3e1a')
   def roundbody(dx,dy,dz,r,x,y,z):return cq.Workplane("XY").box(dx,dy,dz).edges().fillet(r).val().translate((x,y,z))
@@ -163,10 +167,11 @@ def cladding():
   for s in [-1,1]:
    bb=[574,685,735,746][j];dd=[685,735,742,737][j]
    add('panels',f'ridge{j}{s}',panel([(a,b-8),(c,d-8),(c,dd),(a,bb)],s*565-3,s*565+3),red)
+ add('panels','bonnetBridge',plate(358,671,636,723,66,6),red)
  add('panels','scuttle',plate(950,738,1180,723,1128,7),red)
  def surround(x,y,z,dx,w,h,r):
   return cq.Workplane("XY").newObject([box(x,y,z,dx,w,h)]).edges("|X").fillet(r).val()
- face=surround(10,-893,160,50,1786,414,42).cut(surround(2,-770,266,68,1540,246,36))
+ face=surround(10,-875,160,50,1750,414,42).cut(surround(2,-770,266,68,1540,246,36))
  add('panels','nose_mask',face,red)
  grille=surround(47,-770,265,8,1540,246,36).cut(box(45,-328,323,14,656,178))
  for sg in (-1,1):grille=grille.cut(cyl((1,sg*603,405),(69,sg*603,405),94))
@@ -174,43 +179,61 @@ def cladding():
  add('panels','grille',grille,ink)
  for i in range(8):add('panels','slat'+str(i),box(22,-504,291+27*i,26,1008,5),bk)
  # Bounded duct with no cooler, outlet 278 x 656 through the bonnet.
- lower=[(55,323),(62,323),(224,514),(354,550),(482,583),(636,696)]
- upper=[(55,501),(62,501),(224,592),(358,643)]
+ # Quadratic reverse camber. A wide throat turns the flow gradually towards the hood.
+ lower=[(x,323+393*((x-55)/581)**2) for x in np.linspace(55,636,41)]
+ upper=[(x,501+126*((x-55)/303)**2) for x in np.linspace(55,358,23)]
  for label,pts in [('lower',lower),('upper',upper)]:
-  for j,((a,h),(b,k)) in enumerate(zip(pts,pts[1:])):
-   add('extractor',label+str(j),plate(a,h,b,k,656,3),ink)
+  add('extractor',label,panel(pts+[(x,z-3) for x,z in reversed(pts)],-328,328),ink)
  for s in [-1,1]:
   y=s*328
-  add('extractor','cheek'+str(s),panel(lower+[(636,696.5)]+list(reversed(upper)),min(y,y+3*s),max(y,y+3*s)),ink)
+  add('extractor','cheek'+str(s),panel(lower+[(358,668)]+list(reversed(upper)),min(y,y+3*s),max(y,y+3*s)),ink)
  add('extractor','deflector',plate(322,664,358,692,670,5),bk)
  for y in [-341,341]:
   for x in [370,615]:
    z=671+52*(x-358)/314
    add('extractor',f'tab{x}_{y}',rect(x,y,z-11,23,23,4),steel)
    add('extractor',f'fast{x}_{y}',cyl((x,y,z-18),(x,y,z+1),3),steel)
- add('glass','windshield',pr([(950,-706,744),(1595,-611,1170),(1595,611,1170),(950,706,744)],(4,0,-5)),glass)
+ add('glass','windshield',pr([(950,-706,744),(1595,-611,1135),(1595,611,1135),(950,706,744)],(4,0,-5)),glass)
  add('glass','cowl',plate(940,742,950,744,1412,5),bk)
- add('glass','roof',plate(1595,1170,1690,1210,1222,8),glass)
- add('glass','roof2',plate(1690,1210,2250,1210,1222,8),glass)
- add('glass','roof3',plate(2250,1210,2330,1190,1222,8),glass)
+ add('glass','roof',plate(1595,1135,1690,1175,1222,8),glass)
+ add('glass','roof2',plate(1690,1175,2250,1175,1222,8),glass)
+ add('glass','roof3',plate(2250,1175,2330,1155,1222,8),glass)
  for s in (-1,1):
-  add('glass','roofReturn'+str(s),panel([(1595,1170),(1690,1210),(2250,1210),(2330,1190),(2320,1170)],s*611-3,s*611+3),glass)
+  add('glass','roofReturn'+str(s),panel([(1595,1135),(1690,1175),(2250,1175),(2330,1155),(2320,1135)],s*611-3,s*611+3),glass)
  for s in [-1,1]:
   add('panels','aft_return'+str(s),panel([(3717,166),(3727,623),(4020,553),(4060,491),(3950,371)],min(916*s,924*s),max(916*s,924*s)).cut(cyl((3380,-1100,286),(3380,1100,286),345)),red)
-  add('panels','rear_skirt'+str(s),pr([(4051,s*y,z) for y,z in [(835,505),(925,506),(807,342),(536,281),(510,447),(0,447),(0,485)]],(-39,0,0)),red)
+  add('panels','rear_skirt'+str(s),pr([(4051,s*y,z) for y,z in [(835,505),(925,506),(807,342),(551,281),(536,447),(0,447),(0,485)]],(-39,0,0)),red)
  add('panels','tailmesh',box(4030,-843,503,15,1686,230),ink)
  add('panels','rain',box(4045,-50,583,20,100,62),'#ff401d')
  add('panels','lip',plate(3880,755,4100,800,1720,25),red)
+ # Inverted section above the fixed ducktail. 8 mm fore-aft gap to the removable cover.
+ def foil(u,side):
+  th=1.5+17*math.sqrt(4*u*(1-u))*(1.3-.6*u)
+  return (3880+220*u,1056+54*u-60*u*(1-u)+side*th)
+ stations=[(1-math.cos(i*math.pi/48))/2 for i in range(49)]
+ section=[foil(u,1) for u in stations]+[foil(u,-1) for u in reversed(stations)]
+ add('panels','aerofoil',panel(section,-860,860),bk)
+ for sg in (-1,1):
+  y=734*sg
+  def foot(x):return 755+(x-3880)*45/220
+  shoe=plate(3902,foot(3902)+7,4068,foot(4068)+7,39,7,y)
+  for xx in (3920,4050):
+   shoe=shoe.cut(cyl((xx,y,730),(xx,y,805),3.5))
+  add('panels','foilbase'+str(sg),shoe,steel)
+  underside=[foil(u,-1) for u in reversed(stations[17:30])]
+  strut=panel([(3942,foot(3942)+7),(4033,foot(4033)+7)]+underside,y-5,y+5)
+  add('panels','foilstand'+str(sg),strut.cut(cyl((3985,y-9,857),(3985,y+9,857),21)),bk)
+  add('panels','foilend'+str(sg),panel([(3880,1038),(3880,1069),(4100,1132),(4100,1078),(3957,1026)],min(860*sg,865*sg),max(860*sg,865*sg)),red)
  for s in [-1,1]:add('panels','tailcorner'+str(s),rect(4031,s*912,499,47,146,238),red)
  add('panels','transom',box(4003,-862,728,38,1724,30),red)
  add('panels','tail_under',box(4003,-830,466,38,1660,40),red)
- add('panels','diffuser_end',plate(3880,294,4050,421,1450,12),bk)
+ add('panels','diffuser_end',plate(3880,294,4050,421,550,12),bk)
  for i,(a,b) in enumerate(zip(cappts[:2],cappts[1:3])):
   x,z=lid(*a);xx,zz=lid(*b)
   hatch=plate(x,z,xx,zz,1198,6).cut(cyl((3840,543,735),(3840,543,820),5.2)).cut(cyl((3840,-543,735),(3840,-543,820),5.2)).cut(cyl((2740,543,966),(2740,543,1070),5.2)).cut(cyl((2740,-543,966),(2740,-543,1070),5.2))
   if not i:
    # Five rear-facing louvres. Separate splash guards feed two longitudinal rain gutters.
-   def deckZ(u):return 785+(3880-u)*.08
+   def deckZ(u):return 785+(3872-u)*.08
    for j in range(5):
     xs=3240+109*j;tag=str(j);top=deckZ(xs)
     hatch=hatch.cut(box(xs,-440,750,50,880,115))
@@ -232,7 +255,7 @@ def cladding():
     u=a[0]+(b[0]-a[0])*(no+0.5)/4;v=a[1]+(b[1]-a[1])*(no+0.5)/4;tx,tz=lid(u,v)
     add('lid',f'fast{sg}_{i}_{no}',cyl((tx,sg*609,tz-9),(tx,sg*609,tz+4),4.8),al)
  x0,z0=lid(*cappts[-1])
- add('glass','upper_backlight',plate(x0-5,z0+1,2330,1190,1222,6),glass)
+ add('glass','upper_backlight',plate(x0-5,z0+1,2330,1155,1222,6),glass)
  for s in [-1,1]:
   # The polymer pane is separately sealed to its frame.
   for j,(u,v) in enumerate(zip(cappts[:2],cappts[1:])):
@@ -258,7 +281,7 @@ def export(name,groups,theta=0):
  print(name,n,flush=True)
 def verify():
  total=0
- for a,b in [('wheelair','wheels'),('wheelair','lighting'),('wheelair','links'),('hvac','frame'),('hvac','steering'),('hvac','pipes'),('extractor','frame'),('extractor','lighting'),('extractor','battery'),('extractor','pipes'),('pipes','frame'),('pipes','rear'),('pipes','wheels'),('pipes','panels'),('pipes','floor'),('steering','frame'),('steering','wheels'),('pipes','steering'),('pipes','tunnel'),('tank','pipes'),('tank','rear'),('tank','frame'),('tank','drive'),('cooling','frame'),('cooling','rear'),('cooling','drive'),('lighting','wheels'),('cooling','wheels'),('tank','wheels'),('battery','frame'),('drive','rear'),('cabin','rear'),('lid','rear'),('fit','frame'),('fit','lid'),('fit','glass'),('wheels','frame'),('drive','frame'),('cabin','frame'),('lid','frame'),('drive','lid'),('lid','glass')]:
+ for a,b in [('wheelair','wheels'),('wheelair','lighting'),('wheelair','links'),('hvac','frame'),('hvac','steering'),('hvac','pipes'),('extractor','frame'),('extractor','lighting'),('extractor','battery'),('extractor','pipes'),('pipes','frame'),('pipes','rear'),('pipes','wheels'),('pipes','panels'),('pipes','floor'),('steering','frame'),('steering','wheels'),('pipes','steering'),('pipes','tunnel'),('tank','pipes'),('tank','rear'),('tank','frame'),('tank','drive'),('cooling','floor'),('cooling','panels'),('cooling','frame'),('cooling','rear'),('cooling','drive'),('lighting','wheels'),('cooling','wheels'),('tank','wheels'),('battery','frame'),('drive','rear'),('cabin','rear'),('lid','rear'),('fit','floor'),('fit','frame'),('fit','lid'),('fit','glass'),('wheels','frame'),('wheels','panels'),('wheels','rear'),('drive','frame'),('cabin','frame'),('cabin','glass'),('lid','frame'),('drive','lid'),('lid','glass'),('glass','frame')]:
   pairs=[]
   for n,s,_ in parts[a]:
    if a=='fit' and 'helmet' not in n:continue

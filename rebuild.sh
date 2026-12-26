@@ -5,6 +5,7 @@ PY=".venv/bin/python"
 cp reference/preFront.json analysis/choice.json
 "$PY" src/comparison.py
 "$PY" src/rear_search.py
+"$PY" src/local_size.py
 "$PY" src/floor_test.py
 "$PY" src/frame_audit.py
 "$PY" src/rear_test.py
@@ -15,6 +16,9 @@ cp reference/preFront.json analysis/choice.json
 "$PY" src/rack.py
 "$PY" src/reactions.py
 "$PY" -u src/cad.py --check
+c++ -DCLASSIC -O3 -std=c++20 src/mask.cpp -o .venv/mask
+.venv/mask flow/mask.bin
+"$PY" src/inspection.py
 node src/export_skin.cjs
 "$PY" src/view.py
 "$PY" src/plates.py

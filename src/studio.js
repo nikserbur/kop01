@@ -19,9 +19,9 @@ const metal=new T.MeshStandardMaterial({color:0x9ca3a9,metalness:.89,roughness:.
 function trim(geo,mat,pos,rot=[0,0,0],group=cosmetics){let ob=new T.Mesh(geo,mat);ob.position.set(...pos);ob.rotation.set(...rot);group.add(ob);return ob}
 const hpi=Math.PI/2,ring=(r,t=3)=>new T.TorusGeometry(r,t,8,90);
 for(let s of [-1,1]){
- for(let [x,y] of [[700,780],[3380,800]]){
-  for(let r of [209,216,259,271])trim(ring(r,1.3),tire,[x,s*(y+(x===700?102:117)),293],[hpi,0,0]);
-  for(let t of (x===700?[87,95]:[100,110]))trim(ring(196,5),softBlack,[x,s*(y+t),293],[hpi,0,0]);
+ for(let [x,y] of [[700,765],[3380,855]]){
+  for(let r of [209,216,259,271])trim(ring(r,1.3),tire,[x,s*(y+(x===700?102:127)),293],[hpi,0,0]);
+  for(let t of (x===700?[87,95]:[110,114]))trim(ring(196,5),softBlack,[x,s*(y+t),293],[hpi,0,0]);
   trim(ring(68,3),softBlack,[x,s*(y+56),293],[hpi,0,0]);
   trim(ring(36,2.5),metal,[x,s*(y+76),293],[hpi,0,0])
   for(let i=0;i<14;i++){let a=i*Math.PI/7;trim(ring(21,2.8),softBlack,[x+141*Math.cos(a),s*(y+55),293+141*Math.sin(a)],[hpi,0,0])}
@@ -33,7 +33,8 @@ for(let s of [-1,1]){
  for(let z of [270,410,550])trim(new T.BoxGeometry(5,16,5),metal,[2215,s*756,z]);
  for(let x of [172,875])trim(ring(23,3),metal,[x,s*448,x==172?625:751],[.9,0,0]);
 }
-let strap=trim(new T.TorusGeometry(43,11,8,32),new T.MeshStandardMaterial({color:0xf8ae11}),[-2,-415,139],[0,hpi,0]);strap.scale.y=.61
+let strap=trim(new T.TorusGeometry(33,8,12,48),new T.MeshStandardMaterial({color:0xf8ae11}),[-83,-415,216],[0,hpi,0]);strap.scale.y=.66;
+trim(new T.BoxGeometry(96,33,12),metal,[-38,-415,248]);
 const tmesh=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#15171a';c.fillRect(0,0,w,h);c.strokeStyle='#4b4e53';c.lineWidth=2;for(let i=-128;i<=256;i+=16){c.beginPath();c.moveTo(i,0);c.lineTo(i+128,128);c.moveTo(i,0);c.lineTo(i-128,128);c.stroke()}});
 tmesh.wrapS=tmesh.wrapT=T.RepeatWrapping;
 for(let g of Object.keys(parts))for(let o of parts[g].children){
@@ -92,3 +93,4 @@ function setSkin(){
  draw()
 }
 $('surface').onchange=setSkin;
+

@@ -8,7 +8,7 @@ def field(dx):
  N=nx*ny*nz
  a=np.fromfile(f,'f4',4*N).reshape(nz,ny,nx,4);b=np.fromfile(f,'u1',N).reshape(nz,ny,nx)
  assert np.isfinite(a).all() and np.max(np.abs(a[:,:,:,:3]))<4
- a[0,:,:,0]=1;a[-1,:,:,0]=1;a[:,-1,:,0]=1;a[:,:,0,0]=1
+ a[-1,:,:,0]=1;a[:,-1,:,0]=1;a[:,:,0,0]=1
  speed=np.linalg.norm(a[:,:,:,:3],axis=3)
  print(dx,a.shape,speed.max(),a[:,0,10,0].mean(),a[:,0,-12,0].mean(),a[0,0,50])
  mask=(np.arange(nx)+.5)*dx-3400
@@ -17,10 +17,17 @@ def field(dx):
  tests=dict(dx=dx,n=int(N),roof=float(mid[int(1450/dx),int(5350/dx)]),wake=float(mid[int(550/dx),int(8600/dx)]))
  X=(np.arange(nx)+.5)*dx-3400
  Y=(np.arange(ny)+.5)*dx;Z=(np.arange(nz)+.5)*dx
- ix=np.argmin(abs(X-2360));iz=np.argmin(abs(Z-731))
- sl=(Z[:,None]>270)&(Z[:,None]<676)&(Y[None,:]>765)&(Y[None,:]<912)
- ex=(Y[:,None]>735)&(Y[:,None]<912)&(X[None,:]>2710)&(X[None,:]<2960)
- tests.update(inlet=float(a[:,:,ix,0][sl].sum()*dx**2/1e6),exit=float(a[iz,:,:,2][ex].sum()*dx**2/1e6),entry_ratio=float(a[:,:,ix,0][sl].mean()))
+ def flux(x,y0,y1,z0,z1):
+  idx=np.argmin(abs(X-x))
+  sel=(Z[:,None]>z0)&(Z[:,None]<z1)&(Y[None,:]>y0)&(Y[None,:]<y1)&(b[:,:,idx]==0)
+  return float(2*(dx/1000)**2*a[:,:,idx,0][sel].sum())
+ tests.update(core=flux(2925,676,974,270,676),arch=flux(3380,710,938,641,738),exit=flux(4040,300,510,252,365))
+ def meanprobe(x,y0,y1,z0,z1,total):
+  idx=np.argmin(abs(X-x))
+  sel=(Z[:,None]>z0)&(Z[:,None]<z1)&(Y[None,:]>y0)&(Y[None,:]<y1)&(b[:,:,idx]==0)
+  v=a[:,:,idx,:][sel]
+  return float((v[:,3]+(v[:,:3]**2).sum(axis=1)*int(total)).mean())
+ tests['dp']=meanprobe(2700,780,972,285,666,True)-meanprobe(4180,300,510,252,365,False)
  if dx==45:return tests
  # Encode normalized velocity slices and Cp as 8-bit scalars; 255 marks the solid.
  planes=[]
@@ -66,10 +73,10 @@ def field(dx):
  jets=[]
  for y in [792.,832.,870.]:
   for z in [323.,401.,475.,543.,614.]:
-   x=np.array([2256.,y,z]);row=[]
-   for _ in range(160):
+   x=np.array([2730.,y,z]);row=[]
+   for _ in range(220):
     v=interp(x)
-    if v is None or x[0]>3260 or x[2]>1000:break
+    if v is None or x[0]>4150 or x[2]>1000:break
     sp=np.linalg.norm(v)
     if sp<.005:break
     row.append([*np.rint(x).astype(int).tolist(),round(float(sp),4)])
@@ -92,6 +99,6 @@ def field(dx):
  (root/'flow/lines.json').write_text(json.dumps(lines,separators=(',',':')))
  return tests
 if __name__=='__main__':
- results=[field(d) for d in [45,32]]
+ results=[field(d) for d in [45,32] if (Path(sys.argv[1])/f"field{d}.bin").exists()]
  print(results)
  (out/'aero.json').write_text(json.dumps(results,indent=2))

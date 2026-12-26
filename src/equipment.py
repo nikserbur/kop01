@@ -44,8 +44,8 @@ g='lighting'
 stay(g,'bridge',(132,-780,247),(132,780,247),26)
 for s in [-1,1]:
  k=str(s);y=s*603
- stay(g,'foot'+k,(265,s*495,245),(132,s*535,247),24)
- stay(g,'stay'+k,(265,s*480,490),(97,s*518,458),20)
+ stay(g,'foot'+k,(265,s*495,205),(132,s*535,247),24)
+ stay(g,'stay'+k,(265,s*480,315),(97,s*518,458),20)
  part(g,'cup'+k,tube((42,y,405),(125,y,405),180,3),rim)
  part(g,'cupBack'+k,cyl((125,y,405),(130,y,405),89),steel)
  part(g,'rim'+k,tube((5,y,405),(43,y,405),186,8),al)
@@ -68,43 +68,36 @@ for s in [-1,1]:
   part(g,'tail_rail'+str((s,z)),rect(4017,441*s,z,20,794,14),steel)
   stay(g,'tail_foot'+str((s,z)),(3865,s*620,689),(4014,s*620,z),18)
  stud(g,'rain_lamp',(4045,s*34,613),(1,0,0),5,24,'centre carrier')
- # Diagonal radiator. Flow comes in through a forward facing slot, leaves through the deck.
+ # Core normal to X. The outlet and floor remain separate up to the base.
  g='cooling'
- def core(n,x1,y1,x2,y2,z,h,d,color):
-  axis=np.array([x2-x1,y2-y1]);normal=np.array([-axis[1],axis[0]])/np.linalg.norm(axis)*d/2
-  pts=[(x+normal[0]*i,s*(y+normal[1]*i),z) for x,y,i in [(x1,y1,-1),(x2,y2,-1),(x2,y2,1),(x1,y1,1)]]
-  part(g,n+k,pr(pts,(0,0,h)),color)
- core('matrix',2460,906,2699,738,280,386,32,'#434951')
- for z in [340,598]:
-  part(g,'neck'+str((s,z)),tube((2670,s*737,z),(2670,s*767,z),31,2),al)
- for z in [265,666]:core('header'+str(z),2456,909,2701,736,z,15,37,al)
- for j in range(1,28):core('fin'+str(j),2464,903,2695,741,277+j*14,2,34,steel)
- for x,y in [(2460,903),(2695,741)]:
+ for z in [443,598]:
+  part(g,'neck'+str((s,z)),tube((2925,s*656,z),(2925,s*705,z),31,2),al)
+ part(g,'matrix'+k,rect(2925,824*s,280,32,292,386),'#434951')
+ for z in [265,666]:part(g,'header'+str(z)+k,rect(2925,824*s,z,37,295,15),al)
+ for j in range(1,28):part(g,'fin'+str(j)+k,rect(2925,824*s,277+j*14,34,289,2),steel)
+ for x,y in [(2925,955),(2925,694)]:
   for z in [264,683]:
-   part(g,'grommet'+str((s,x,z)),cyl((x,s*y,z-9),(x,y*s,z+9),12),bk)
+   part(g,'grommet'+str((s,x,y,z)),cyl((x,s*y,z-9),(x,y*s,z+9),12),bk)
    stud(g,'isolation',(x,s*y,z+11),(0,0,1),6,36,'sidepod cradle')
-   stay(g,'bearer'+str((s,x,z)),(x,s*y,z),(x,s*707,z),17)
- part(g,'flare'+k,pr([(2395,975*s,269),(2395,979*s,269),(2460,917*s,269),(2460,913*s,269)],(0,0,410)),ink)
- part(g,'upper_duct'+k,plate(2390,685,2680,685,168,4,s*841),ink)
- part(g,'ramp'+k,plate(2710,270,2950,628,180,4,s*822),ink)
- part(g,'inner'+k,panel([(2445,269),(2445,679),(2710,726),(2950,738),(2950,628),(2710,269)],min(728*s,732*s),max(728*s,732*s)),rim)
- part(g,'pod_top'+k,plate(2680,685,2760,741,173,3,s*819),rim)
- part(g,'pod_exit'+k,plate(2760,741,2950,741,150,3,s*807),rim)
- # Four continuous walls over the arch, then down and inboard to slots beside the diffuser fins.
- stations=[(2950,735,879,628,738),(3210,735,879,654,738),(3550,735,879,654,738),(3660,735,879,520,680),(3760,735,879,304,461),(3910,347,490,192,311),(4000,347,490,180,223)]
+ for z in [255,696]:
+  stay(g,'bearer'+str((s,z)),(2925,s*960,z),(2925,s*650,z),17)
+ # Piecewise ruled skins. Penetrations for coolant lines in the inboard face.
+ stations=json.loads((root/'src/duct.json').read_text())
  def shell_section(row,offset):
   x,yi,yo,zb,zt=row
   return cq.Wire.makePolygon([V(x,sgn*s,z) for sgn,z in [(yi-offset,zb-offset),(yo+offset,zb-offset),(yo+offset,zt+offset),(yi-offset,zt+offset)]],close=True)
  for j,(aa,bb) in enumerate(zip(stations,stations[1:])):
   def loft(gap):return Solid.makeLoft([shell_section(t,gap) for t in (aa,bb)],True)
-  part(g,'outlet'+str((s,j)),loft(2.5).cut(loft(0)),rim)
- for x in [3000,3380,3610]:
-  part(g,'duct_tab'+str((s,x)),rect(x,s*887,705,30,18,4),steel)
-  stud(g,'duct_side',(x,s*892,712),(0,0,1),6,17,'arch support')
- part(g,'inlet_floor'+k,plate(2390,270,2710,270,168,4,s*840),ink)
- part(g,'inlet_mouth'+k,rect(2395,870*s,212,15,224,500).cut(rect(2395,870*s,267,32,208,412)),red)
+  shell=loft(2.5).cut(loft(0))
+  if j==1:
+   for z in (443,598):shell=shell.cut(cyl((2925,s*650,z),(2925,s*715,z),18))
+  part(g,'outlet'+str((s,j)),shell,rim)
+ for x,y in [(3080,961),(3380,938),(3610,922)]:
+  part(g,'duct_tab'+str((s,x)),rect(x,s*(y+6),695,30,18,4),steel)
+  stud(g,'duct_side',(x,s*(y+8),702),(0,0,1),6,17,'arch support')
+ part(g,'inlet_mouth'+k,rect(2800,874*s,248,14,249,450).cut(rect(2800,874*s,267,32,229,412)),red)
  for j in [0,1]:
-  center=np.array([2640,s*861,372+j*198]);a=np.array([.575,s*.818,0]);b=np.array([.818,-s*.575,0])
+  center=np.array([2984,s*824,372+j*198]);a=np.array([1.,0.,0.]);b=np.array([0.,-s,0.])
   part(g,'fan_ring'+str((s,j)),tube(center-a*9,center+a*6,166,5),bk)
   part(g,'fan_hub'+str((s,j)),cyl(center-a*13,center+a*16,24),rim)
   for i in range(6):
@@ -148,7 +141,7 @@ for s in [-1,1]:
  for x,z in [(233,402),(1065,668),(2268,690),(3020,708),(3965,695)]:
   stud('fixtures','panel_tab',(x,864*s,z),(0,s,0),6,24,'fender land')
  for x in (1610,1780,1970,2150):stud('fixtures','sill',(x,731*s,180),(0,s,0),6,24,'sill rail')
- for x,y,z,name in [(1120,473,705,'dash'),(885,495,520,'pedals'),(380,79,265,'battery'),(2404,480,399,'bulkhead'),(1050,498,206,'footbox'),(1265,759,758,'mirror')]:
+ for x,y,z,name in [(1120,473,705,'dash'),(885,495,520,'pedals'),(467,79,238,'battery'),(2404,480,399,'bulkhead'),(1050,498,206,'footbox'),(1265,759,758,'mirror')]:
   stud('fixtures',name,(x,y*s,z),(0,0,1),6,24,'carrier')
 dump('interfaces','id group component carrier X Y Z Nx Ny Nz diameter_mm length_mm',register)
 # Cut the actual feed, return and vent passages into the three nominal sockets.

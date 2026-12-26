@@ -7,11 +7,11 @@ for(let group of ['frame','rear'])for(let o of parts[group].children)rigBody.add
 for(let j of corners){
  let b=new T.Group();rig.add(b);roadWheels.push(b);
  for(let o of parts.wheels.children)if(o.name.startsWith(j))b.add(o.clone());
- const k=corners.indexOf(j),x=k<2?700:3380,y=(k%2?1:-1)*(k<2?780:800);
+ const k=corners.indexOf(j),x=k<2?700:3380,y=(k%2?1:-1)*(k<2?765:855);
  roadSensors.push(trim(new T.BoxGeometry(516,304,27),new T.MeshStandardMaterial({color:0x127c84}),[x,y,-14],[0,0,0],rig))
 }
 function runRoad(){
- const ms=res.m-4*33,xx=res.x*.001,dx=[.7-xx,.7-xx,3.38-xx,3.38-xx],dy=[-.78,.78,-.8,.8],k=+$('springK').value*1000,c=+$('damperC').value,sp=+$('km').value/3.6,height=+$('bump').value/1000;
+ const ms=res.m-4*33,xx=res.x*.001,dx=[.7-xx,.7-xx,3.38-xx,3.38-xx],dy=[-.765,.765,-.855,.855],k=+$('springK').value*1000,c=+$('damperC').value,sp=+$('km').value/3.6,height=+$('bump').value/1000;
  const eps=.0005,kt=200000,both=$('road').value=='pair',Y=new Float64Array(14);records=[];let min=Infinity,peak=0,maxacc=0;
  function calc(t){
   let a=[0,0,0,0,0,0,0],loads=[],road=[],travel=[];

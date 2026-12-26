@@ -32,7 +32,7 @@ function portrait(back=false){
  perspective();cam.fov=2*Math.atan(Math.max(1540/(7410*cam.aspect),834/7410))*180/Math.PI;cam.updateProjectionMatrix();
  ctl.target.set(back?2270:1810,0,587);cam.position.copy(ctl.target).add(new T.Vector3(back?8150:-7580,-7280,back?1590:1100));ctl.update();draw()
 }
-$('top').onclick=()=>cameraPlane(2);$('side').onclick=()=>cameraPlane(0);$('reset').onclick=()=>{perspective();mode===0?portrait():mode===9?paintFlow():reset()};
+$('top').onclick=()=>cameraPlane(2);$('side').onclick=()=>cameraPlane(0);$('reset').onclick=()=>{perspective();mode===0?portrait():mode===9?paintFlow():mode===23?axleView():mode===24?ductCamera():reset()};
 makeBtn(btns,'Спереди',()=>cameraPlane(1));makeBtn(btns,'Сзади',()=>portrait(true));
 $('collapse').onclick=()=>{let c=document.body.classList.toggle('closed');$('collapse').textContent=c?'Панель ‹':'Скрыть панель ›';resizeView();if(mode===0&&!orthoOn)portrait()};
 const tlinks=['Кузов','Моторный отсек','Салон','Посадка в шлеме','Шасси','Рама','Задние раскосы','Подвеска','Развесовка','Поток воздуха','Все магистрали','Крепёж','Боковые радиаторы','Фары и фонари','Бак','Стенд подвески','Кручение рамы','Рулевое управление','Топливные магистрали','Центральный тоннель','Обдув и стёкла','Каналы колёс','Крест пола'];
@@ -40,12 +40,27 @@ views[0][1]+=' steering injection tunnel extractor hvac glazing wheelair';views[
 views.push(['Рулевое','steering wheels links cabin','Положение колёс'],['Топливо','pipes clips tank injection','Топливная система'],['Тоннель','tunnel pipes clips','Кабель, тормоза и трос КПП'],['Обдув','hvac glass glazing frame','Отопитель и крепления стёкол'],['Арки','wheelair extractor lighting wheels','Продувка арок и канал капота'],['Днище','frame rear tunnel','Х-образный пол · +2,8 % на стенде']);
 codes.push('steer','fuel-lines','tunnel','heater','arches','floor-x');
 let tabIndex=0,peakStack=0;
-const menuSets=[[],[0,1,2,20,21,22,17,18,19,10,12,13,14,7,5,6,11,4,3],[15,16,8,9]];
+tlinks.push('Прижимная сила');codes.push('downforce');
+views.push(['Прижим',views[0][1],'Прижимная сила по осям']);
+const axleArrows=[0,1].map(()=>{
+ const a=new T.Group();scene.add(a);a.visible=false;
+ const m=new T.MeshBasicMaterial({toneMapped:false});
+ trim(new T.CylinderGeometry(23,23,388,20),m,[0,0,194],[Math.PI/2,0,0],a);
+ trim(new T.ConeGeometry(81,150,20),m,[0,0,460],[Math.PI/2,0,0],a);
+ return a
+});
+function axleView(){perspective();pose(3500,-7060,1640,[2190,0,739]);draw()}
+$('wingView').onclick=()=>{perspective();pose(2220,-2860,929,[3760,0,699])};
+$('axleView').onclick=axleView;
+$('quickForce').onclick=()=>{if(mode===9)$('forceSpeed').value=$('inputSpeed').value;tabTo(2);jump(23)};
+$('quickFlow').onclick=()=>{if(mode===23){$('inputSpeed').value=Math.min(160,Math.max(40,Math.round($('forceSpeed').value/10)*10));$('vLive').textContent=$('inputSpeed').value}
+ $('scalar').value='live';tabTo(2);jump(9)};
+const menuSets=[[],[0,1,2,20,21,22,17,18,19,10,12,13,14,7,5,6,11,4,3],[15,16,8,9,23]];
 function tabTo(n){
  tabIndex=n;[...$('tabs').children].forEach((el,j)=>el.classList.toggle('active',j===n));
  $('layerpanel').hidden=n!==0;$('viewpick').replaceChildren();$('viewpick').hidden=n===0;
- if(n===0&&[8,9,15,16,17,18,19,10,12].includes(mode))jump(0);
- for(let id of menuSets[n]){let b=makeBtn($('viewpick'),tlinks[id],()=>jump(id));b.classList.toggle('active',id===mode)}
+ if(n===0&&[8,9,15,16,17,18,19,10,12,23,24].includes(mode))jump(0);
+ for(let id of menuSets[n]){if([9,23,24].includes(id))continue;let b=makeBtn($('viewpick'),tlinks[id],()=>jump(id));b.classList.toggle('active',id===mode)}
  $('scroll').scrollTop=0;sync()
 }
 [...$('tabs').children].forEach((b,j)=>b.onclick=()=>tabTo(j));
@@ -143,7 +158,7 @@ function startStudio(){
  cabinet();draw()
 }
 const review=document.createElement('div');$('slot').appendChild(review);
-review.innerHTML='<button id="bayView">Выход за колесом</button> <button id="frameView">Крест и раскосы</button><div id="brNotes" hidden>Трубы выделены красным. По модели прибавка 5,98 кг и 21,5 % жёсткости на кручение. <br><button id="backFrame">Обычный вид</button></div>';
+review.innerHTML='<button id="bayView">Выход за колесом</button> <button id="frameView">Крест и раскосы</button><div id="brNotes" hidden>Трубы выделены красным. По модели прибавка 6,08 кг и 19,2 % жёсткости на кручение. <br><button id="backFrame">Обычный вид</button></div>';
 $('bayView').onclick=()=>{jump(0);perspective();pose(1280,-1080,426,[990,-767,482])};
 $('frameView').onclick=()=>{if(!tabIndex)tabTo(1);jump(5);perspective();pose(3570,-3250,2530,[2160,0,733]);highlightFrame(true)};
 $('backFrame').onclick=()=>highlightFrame(false);
@@ -154,7 +169,15 @@ function highlightFrame(on){
  }
  $('brNotes').hidden=!on;draw()
 }
+$('slot').insertAdjacentHTML('beforeend','<div id="fitWarn" hidden>От пола до верха дуги 986,5 мм. До ориентира FIA 259 §16.4 не хватает 33,5 мм. Класс не утверждён.</div>');
 function display(i){
+ channelScreen(i);
+ $('fitWarn').hidden=![3,5].includes(i);
+ $('quickForce').classList.toggle('active',i===23);$('quickFlow').classList.toggle('active',i===9);
+ $('pressureUI').hidden=i!==23;
+ for(let arrow of axleArrows)arrow.visible=false;
+ for(let o of parts.panels.children)if(/^(aerofoil|foil)/.test(o.name))o.visible=true;
+ if(i===23){axleView();forceResults()}
  highlightFrame(false);review.hidden=![0,5,6].includes(i);
  $('bayView').hidden=i!==0;
 
@@ -176,7 +199,7 @@ function display(i){
  if(i===21)pose(-2040,-1710,1600,[535,0,414]);
  if(i===22){pose(840,-1240,-3500,[1810,0,230]);for(let o of parts.frame.children)if(o.name.endsWith('floorX'))o.material.color.setHex(0xe1290f)}
  if(!i)portrait();
- if(i===9){cabinet();$('flowinfo').scrollIntoView({block:'nearest'});return}
+ if(i===9){cabinet();return}
  sync()
 }
 window.onresize=resizeView;

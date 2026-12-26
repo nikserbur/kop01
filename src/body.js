@@ -16,9 +16,9 @@ function outerSkin(emit){
  }
  for(let s of [-1,1]){
  for(let rear of [false,true]){
- let A=rear?2387:12,B=rear?4048:1045,X=rear?3380:700;
- let w=rear?[[2387,984],[2460,987],[2550,988],[2840,989],[3380,990],[3730,970],[4048,886]]:[[12,826],[139,838],[454,879],[700,895],[933,883],[1045,869]];
- let h=rear?[[2387,778],[2460,785],[2920,798],[3330,807],[3610,775],[3840,760],[4048,764]]:[[12,574],[139,617],[346,683],[666,735],[920,745],[1111,756]];
+ let A=rear?2797:12,B=rear?4048:1045,X=rear?3380:700;
+ let w=rear?[[2797,998],[2870,997],[2920,996],[3030,995],[3380,995],[3580,989],[3730,952],[4048,886]]:[[12,826],[139,838],[454,866],[700,880],[933,872],[1045,855]];
+ let h=rear?[[2797,778],[2870,785],[2920,798],[3330,807],[3610,775],[3840,760],[4048,764]]:[[12,574],[139,617],[346,683],[666,735],[920,745],[1111,756]];
  const bounds=[A,B];
  for(let k=1;k<bounds.length;k++){
   let a=bounds[k-1],b=bounds[k],r=rear?44:38;
@@ -27,6 +27,11 @@ function outerSkin(emit){
    let x=a+(b-a)*u,y=sample(w,x),z=sample(h,x);
    let hh=rear?Math.max(0,1-Math.pow((x-3350)/740,2)):Math.max(0,1-Math.pow((x-690)/670,2));
    let inner=start;
+   // Rounded crowns taper into the central panel, keeping the headlamp and roof datums.
+   if(!rear){
+    const t=Math.max(0,Math.min(1,(x-12)/1033)),rise=43*Math.sin(t*Math.PI)**1.35;
+    z+=rise*(v<.38?Math.sin(v/.38*Math.PI*.64):.905);
+   }
    if(v<.38){let f=v/.38;return [x,s*(inner+(y-inner-r)*f),z+6*Math.sin(f*Math.PI*.85)-hh*16*(1-f)**2]}
    if(v<.62){let t=(v-.38)/.24*Math.PI/2;return [x,s*(y-r+r*Math.sin(t)),z-r+r*Math.cos(t)+2.72*(1-Math.sin(t))]}
    let q=(v-.62)/.38,bottom=Math.abs(x-X)<342?290+Math.sqrt(342**2-(x-X)**2):166;
@@ -34,20 +39,20 @@ function outerSkin(emit){
    if(rear&&x>X+343)bottom=176+Math.max(0,(x-3730)*.62);
    let zSide=z-r+(bottom-z+r)*q;
    let flare=Math.max(0,Math.min(1,(zSide-160)/215));
-   return [x,s*(y-(rear?28:20)*(1-flare)**2+3*Math.sin(q*Math.PI)),zSide]
+   return [x,s*(y-(rear?21:18)*(1-flare)**2+3*Math.sin(q*Math.PI)),zSide]
   };
   patch((rear?'quarter':'wing')+s+'_'+k,'paint',Math.ceil((b-a)/6),50,outer)
  }
  for(let j=0;j<2;j++)patch('arch'+rear+s+j,j?'black':'paint',100,3,(u,v)=>{
    let t=u*Math.PI,r=343+v*(j?-6:16),x=X+r*Math.cos(t);
-   return [x,s*(sample(w,x)+(j?-7:1)-4*v+5*Math.sin(Math.PI*v)),290+r*Math.sin(t)]
+   return [x,s*(sample(w,x)+(j?-7:1)-4*v+4*Math.sin(Math.PI*v)),290+r*Math.sin(t)]
  })
  }
  // Rounded corner beads return inwards. Front wheelhouse is open aft.
- for(let [x0,hw] of [[700,780],[3380,800]]){
+ for(let [x0,hw] of [[700,765],[3380,855]]){
   patch('tub'+s+x0,'black',88,4,(u,v)=>{
    let a=(x0===700?.94:0);let t=a+u*(Math.PI-a);
-   return [x0+338*Math.cos(t),s*(hw+(x0===700?105:180)-(x0===700?215:290)*v),292+338*Math.sin(t)]
+   return [x0+338*Math.cos(t),s*(hw+(x0===700?105:131)-(x0===700?215:305)*v),292+338*Math.sin(t)]
   });
   patch('inner'+s+x0,'black',72,3,(u,v)=>[x0+336*Math.cos(u*Math.PI),s*(hw-116),293+v*336*Math.sin(u*Math.PI)])
  }
@@ -67,7 +72,9 @@ function outerSkin(emit){
    let [outY,outZ]=rear?rounded(887,163,53,t):rounded(829,204,47,t);
    let f0=Math.min(f*1.25,1),y=inY+(outY-inY)*f0,z=inZ+(outZ-inZ)*f0;
    let x=10+12*(1-Math.sin(Math.PI*f0))+(f>.8?(f-.8)*235:0);
-   return [rear?4077-x:x,y,z+(rear?606:381-10*f0)]
+   // Tuck under the two lamps and project a rounded lower chin.
+   let lip=rear?0:Math.pow(Math.max(0,(-z-100)/104),.87)*86*Math.cos(y*.00092);
+   return [rear?4077-x:x-lip,y,z+(rear?606:381-10*f0)]
   });
   patch(prefix+'return','black',192,4,(t,f)=>{
    let [y,z]=rear?rounded(824,112,39,t):rounded(789,126,34,t);
@@ -76,20 +83,28 @@ function outerSkin(emit){
  }
  }
  patch('rim'+s,'paint',144,10,(t,f)=>{
-   let q=f*Math.PI,[y,z]=rounded(107+14*f,238+34*f,19+11*f,t);
-   return [2390-12*Math.sin(q)+16*(1-f)+.00019*z*z,(866+y)*s,490+z]})
- patch('channel'+s,'black',144,9,(t,f)=>{let [y,z]=rounded(107-30*f,238-23*f,24,t);return [2405+43*f+.00019*z*z,s*(866-27*f+y),490+z]})
- patch('close'+s,'paint',12,12,(u,v)=>[2205+180*u,s*(784-12*u+4*Math.sin(v*Math.PI)),210+552*v])
- patch('closeBelt'+s,'paint',10,10,(u,v)=>[2205+180*u,s*(784-12*u-159*v),762+9*Math.sin(v*1.52)])
- patch('door'+s,'paint',24,28,(u,v)=>[1340+859*u, s*(792+8*Math.sin(v*Math.PI)-13*(1-v)),213+530*v+19*u*v])
+   let q=f*Math.PI,[y,z]=rounded(113+12*f,238+34*f,19+11*f,t);
+   return [2800-12*Math.sin(q)+16*(1-f)+.00019*z*z,(873+y)*s,490+z]})
+ patch('channel'+s,'black',144,9,(t,f)=>{let [y,z]=rounded(113+12*f,238-34*f,24,t);return [2815+43*f+.00019*z*z,s*(873-27*f+y),490+z]})
+ patch('close'+s,'paint',12,12,(u,v)=>[2205+590*u,s*(784-27*u-22*Math.sin(v*Math.PI)**2*Math.sin(u*Math.PI)),210+552*v])
+ patch('closeBelt'+s,'paint',10,10,(u,v)=>[2205+590*u,s*(784-27*u-137*v),762+9*Math.sin(v*1.52)])
+ patch('door'+s,'paint',24,28,(u,v)=>[1340+859*u, s*(792+8*Math.sin(v*Math.PI)-13*(1-v)-22*Math.sin(1.05*v*Math.PI)**2*Math.sin(u*Math.PI)),213+530*v+19*u*v])
  patch('belt'+s,'paint',24,9,(u,v)=>[1340+859*u, s*(792-85*v),743+19*u+14*Math.sin(v*1.52)])
 
  }
+ // Paired hood exits share the sealed front duct. Rounded central bridge.
+ patch('bridge','paint',36,10,(u,v)=>{
+  let x=318+349*u;
+  let z=sample([[12,574],[139,617],[346,683],[666,735],[920,745]],x);
+  let dip=Math.max(0,1-Math.pow((x-690)/670,2))*16;
+  let surface=z-dip+3-32*Math.sin((x-12)*Math.PI/938)*Math.max(0,1-Math.abs(x-228)/380);
+  return [x,(v-.5)*66,surface+1.5+4*Math.sin(Math.PI*v)+Math.min(1,u/.15,(1-u)/.15)*(40-21*u)]
+ });
  for(let [n,a,b,lo,hi] of [[0,12,358,-564,564],[1,358,636,-564,-328],[2,358,636,328,564],[3,636,950,-564,564]])
  patch('bonnet'+n,'paint',24,36,(u,v)=>{
    let x=a+(b-a)*u,y=lo+(hi-lo)*v;
    let upper=sample([[12,574],[139,617],[346,683],[666,735],[920,745],[1111,756],[1181,754]],x);
    let dip=Math.max(0,1-Math.pow((x-690)/670,2))*16;
-   return [x,y,upper-dip+3*Math.cos(Math.PI*y/1128)]
+   return [x,y,upper-dip+3*Math.cos(Math.PI*y/1128)-32*Math.cos(y*Math.PI/1128)*Math.sin((x-12)*Math.PI/938)*Math.max(0,1-Math.abs(x-228)/380)]
  });
 }

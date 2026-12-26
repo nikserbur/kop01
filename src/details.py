@@ -36,14 +36,14 @@ def suspension(j,s,t):
   a=d[k];detail('bush'+k,tube(a-[0,19,0],a+[0,19,0],31,6),dark)
 def fitout():
  # Battery tray and hold-down. 14 kg included in the 34 kg electrical group.
- add('battery','tray',rect(500,0,265,233,196,6),al)
- add('battery','starter_battery',rect(500,0,271,207,175,180),'#275279')
- add('battery','cover',rect(500,0,451,207,175,10),bk)
- add('battery','crossbar',rect(500,0,462,28,193,5),al)
+ add('battery','tray',rect(575,0,238,216,196,6),al)
+ add('battery','starter_battery',rect(578,0,244,207,175,180),'#275279')
+ add('battery','cover',rect(578,0,424,207,175,10),bk)
+ add('battery','crossbar',rect(578,0,435,28,193,5),al)
  for s in [-1,1]:
-  add('battery','terminal'+str(s),cyl((569,64*s,461),(569,64*s,475),10),red if s==1 else bk)
-  add('battery','tie'+str(s),cyl((500,92*s,265),(500,92*s,472),4),steel)
-  add('battery','carrier'+str(s),cyl((500,92*s,265),(700,300*s,171),10).cut(cyl((700,-556,170),(700,556,170),21)),steel)
+  add('battery','terminal'+str(s),cyl((647,64*s,434),(647,64*s,448),10),red if s==1 else bk)
+  add('battery','tie'+str(s),cyl((578,92*s,238),(578,92*s,445),4),steel)
+  add('battery','carrier'+str(s),cyl((578,92*s,238),(700,300*s,171),10).cut(cyl((700,-556,170),(700,556,170),21)),steel)
   y=s*330
   for k in [-1,1]:
    yy=y+k*223

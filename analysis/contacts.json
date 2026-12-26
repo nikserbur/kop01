@@ -116,6 +116,16 @@
   ],
   [
     "cooling",
+    "floor",
+    []
+  ],
+  [
+    "cooling",
+    "panels",
+    []
+  ],
+  [
+    "cooling",
     "frame",
     []
   ],
@@ -166,6 +176,11 @@
   ],
   [
     "fit",
+    "floor",
+    []
+  ],
+  [
+    "fit",
     "frame",
     []
   ],
@@ -185,6 +200,16 @@
     []
   ],
   [
+    "wheels",
+    "panels",
+    []
+  ],
+  [
+    "wheels",
+    "rear",
+    []
+  ],
+  [
     "drive",
     "frame",
     []
@@ -192,6 +217,11 @@
   [
     "cabin",
     "frame",
+    []
+  ],
+  [
+    "cabin",
+    "glass",
     []
   ],
   [
@@ -207,6 +237,11 @@
   [
     "lid",
     "glass",
+    []
+  ],
+  [
+    "glass",
+    "frame",
     []
   ]
 ]

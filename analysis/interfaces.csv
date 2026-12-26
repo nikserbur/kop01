@@ -17,13 +17,13 @@ A015;lighting;tail_plate;tail rail;4047.0;-578.0;658.0;1.0;0.0;0.0;5;27
 A016;lighting;tail_plate;tail rail;4047.0;-709.0;570.0;1.0;0.0;0.0;5;27
 A017;lighting;tail_plate;tail rail;4047.0;-709.0;658.0;1.0;0.0;0.0;5;27
 A018;lighting;rain_lamp;centre carrier;4045.0;-34.0;613.0;1.0;0.0;0.0;5;24
-A019;cooling;isolation;sidepod cradle;2460.0;-903.0;275.0;0.0;0.0;1.0;6;36
-A020;cooling;isolation;sidepod cradle;2460.0;-903.0;694.0;0.0;0.0;1.0;6;36
-A021;cooling;isolation;sidepod cradle;2695.0;-741.0;275.0;0.0;0.0;1.0;6;36
-A022;cooling;isolation;sidepod cradle;2695.0;-741.0;694.0;0.0;0.0;1.0;6;36
-A023;cooling;duct_side;arch support;3000.0;-892.0;712.0;0.0;0.0;1.0;6;17
-A024;cooling;duct_side;arch support;3380.0;-892.0;712.0;0.0;0.0;1.0;6;17
-A025;cooling;duct_side;arch support;3610.0;-892.0;712.0;0.0;0.0;1.0;6;17
+A019;cooling;isolation;sidepod cradle;2925.0;-955.0;275.0;0.0;0.0;1.0;6;36
+A020;cooling;isolation;sidepod cradle;2925.0;-955.0;694.0;0.0;0.0;1.0;6;36
+A021;cooling;isolation;sidepod cradle;2925.0;-694.0;275.0;0.0;0.0;1.0;6;36
+A022;cooling;isolation;sidepod cradle;2925.0;-694.0;694.0;0.0;0.0;1.0;6;36
+A023;cooling;duct_side;arch support;3080.0;-969.0;702.0;0.0;0.0;1.0;6;17
+A024;cooling;duct_side;arch support;3380.0;-946.0;702.0;0.0;0.0;1.0;6;17
+A025;cooling;duct_side;arch support;3610.0;-930.0;702.0;0.0;0.0;1.0;6;17
 A026;lighting;aim;headlamp cup;30.0;603.0;511.0;-1.0;0.0;0.0;6;86
 A027;lighting;aim;headlamp cup;30.0;511.2;352.0;-1.0;0.0;0.0;6;86
 A028;lighting;aim;headlamp cup;30.0;694.8;352.0;-1.0;0.0;0.0;6;86
@@ -34,13 +34,13 @@ A032;lighting;tail_plate;tail rail;4047.0;578.0;658.0;1.0;0.0;0.0;5;27
 A033;lighting;tail_plate;tail rail;4047.0;709.0;570.0;1.0;0.0;0.0;5;27
 A034;lighting;tail_plate;tail rail;4047.0;709.0;658.0;1.0;0.0;0.0;5;27
 A035;lighting;rain_lamp;centre carrier;4045.0;34.0;613.0;1.0;0.0;0.0;5;24
-A036;cooling;isolation;sidepod cradle;2460.0;903.0;275.0;0.0;0.0;1.0;6;36
-A037;cooling;isolation;sidepod cradle;2460.0;903.0;694.0;0.0;0.0;1.0;6;36
-A038;cooling;isolation;sidepod cradle;2695.0;741.0;275.0;0.0;0.0;1.0;6;36
-A039;cooling;isolation;sidepod cradle;2695.0;741.0;694.0;0.0;0.0;1.0;6;36
-A040;cooling;duct_side;arch support;3000.0;892.0;712.0;0.0;0.0;1.0;6;17
-A041;cooling;duct_side;arch support;3380.0;892.0;712.0;0.0;0.0;1.0;6;17
-A042;cooling;duct_side;arch support;3610.0;892.0;712.0;0.0;0.0;1.0;6;17
+A036;cooling;isolation;sidepod cradle;2925.0;955.0;275.0;0.0;0.0;1.0;6;36
+A037;cooling;isolation;sidepod cradle;2925.0;955.0;694.0;0.0;0.0;1.0;6;36
+A038;cooling;isolation;sidepod cradle;2925.0;694.0;275.0;0.0;0.0;1.0;6;36
+A039;cooling;isolation;sidepod cradle;2925.0;694.0;694.0;0.0;0.0;1.0;6;36
+A040;cooling;duct_side;arch support;3080.0;969.0;702.0;0.0;0.0;1.0;6;17
+A041;cooling;duct_side;arch support;3380.0;946.0;702.0;0.0;0.0;1.0;6;17
+A042;cooling;duct_side;arch support;3610.0;930.0;702.0;0.0;0.0;1.0;6;17
 A043;supports;L0front;double shear;539.0;-383.0;201.0;0.0;1.0;0.0;12;70
 A044;supports;L0back;double shear;870.0;-383.0;201.0;0.0;1.0;0.0;12;70
 A045;supports;strut;tower;775.0;-523.0;627.0;0.0;0.0;1.0;10;30
@@ -53,13 +53,13 @@ A051;supports;strut;tower;701.5;565.4;627.0;0.0;0.0;1.0;10;30
 A052;supports;strut;tower;701.5;480.6;627.0;0.0;0.0;1.0;10;30
 A053;supports;L1front;double shear;3219.0;-471.0;201.0;0.0;1.0;0.0;12;70
 A054;supports;L1back;double shear;3550.0;-471.0;201.0;0.0;1.0;0.0;12;70
-A055;supports;L1inner;double shear;3535.0;-417.0;245.0;0.0;1.0;0.0;12;70
+A055;supports;L1inner;double shear;3535.0;-435.0;239.0;0.0;1.0;0.0;12;70
 A056;supports;strut;tower;3433.0;-566.0;691.0;0.0;0.0;1.0;10;30
 A057;supports;strut;tower;3359.5;-523.6;691.0;0.0;0.0;1.0;10;30
 A058;supports;strut;tower;3359.5;-608.4;691.0;0.0;0.0;1.0;10;30
 A059;supports;R1front;double shear;3219.0;525.0;201.0;0.0;1.0;0.0;12;70
 A060;supports;R1back;double shear;3550.0;525.0;201.0;0.0;1.0;0.0;12;70
-A061;supports;R1inner;double shear;3535.0;471.0;245.0;0.0;1.0;0.0;12;70
+A061;supports;R1inner;double shear;3535.0;489.0;239.0;0.0;1.0;0.0;12;70
 A062;supports;strut;tower;3433.0;566.0;691.0;0.0;0.0;1.0;10;30
 A063;supports;strut;tower;3359.5;608.4;691.0;0.0;0.0;1.0;10;30
 A064;supports;strut;tower;3359.5;523.6;691.0;0.0;0.0;1.0;10;30
@@ -92,7 +92,7 @@ A090;fixtures;sill;sill rail;1970.0;-731.0;180.0;0.0;-1.0;0.0;6;24
 A091;fixtures;sill;sill rail;2150.0;-731.0;180.0;0.0;-1.0;0.0;6;24
 A092;fixtures;dash;carrier;1120.0;-473.0;705.0;0.0;0.0;1.0;6;24
 A093;fixtures;pedals;carrier;885.0;-495.0;520.0;0.0;0.0;1.0;6;24
-A094;fixtures;battery;carrier;380.0;-79.0;265.0;0.0;0.0;1.0;6;24
+A094;fixtures;battery;carrier;467.0;-79.0;238.0;0.0;0.0;1.0;6;24
 A095;fixtures;bulkhead;carrier;2404.0;-480.0;399.0;0.0;0.0;1.0;6;24
 A096;fixtures;footbox;carrier;1050.0;-498.0;206.0;0.0;0.0;1.0;6;24
 A097;fixtures;mirror;carrier;1265.0;-759.0;758.0;0.0;0.0;1.0;6;24
@@ -121,7 +121,7 @@ A119;fixtures;sill;sill rail;1970.0;731.0;180.0;0.0;1.0;0.0;6;24
 A120;fixtures;sill;sill rail;2150.0;731.0;180.0;0.0;1.0;0.0;6;24
 A121;fixtures;dash;carrier;1120.0;473.0;705.0;0.0;0.0;1.0;6;24
 A122;fixtures;pedals;carrier;885.0;495.0;520.0;0.0;0.0;1.0;6;24
-A123;fixtures;battery;carrier;380.0;79.0;265.0;0.0;0.0;1.0;6;24
+A123;fixtures;battery;carrier;467.0;79.0;238.0;0.0;0.0;1.0;6;24
 A124;fixtures;bulkhead;carrier;2404.0;480.0;399.0;0.0;0.0;1.0;6;24
 A125;fixtures;footbox;carrier;1050.0;498.0;206.0;0.0;0.0;1.0;6;24
 A126;fixtures;mirror;carrier;1265.0;759.0;758.0;0.0;0.0;1.0;6;24
